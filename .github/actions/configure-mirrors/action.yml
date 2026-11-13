@@ -1,0 +1,21 @@
+name: Configure domestic mirrors
+description: Configure job-scoped Go and Node dependency mirrors without host changes.
+
+runs:
+  using: composite
+  steps:
+    - name: Configure dependency mirrors
+      shell: bash
+      run: |
+        set -euo pipefail
+        {
+          echo 'GOPROXY=https://goproxy.cn'
+          echo 'GOSUMDB=sum.golang.org https://goproxy.cn/sumdb/sum.golang.org'
+          echo 'GO_DOWNLOAD_BASE_URL=https://mirrors.aliyun.com/golang'
+          echo 'npm_config_registry=https://registry.npmmirror.com'
+          echo 'YARN_REGISTRY=https://registry.npmmirror.com'
+          echo 'COREPACK_NPM_REGISTRY=https://registry.npmmirror.com'
+          echo 'npm_config_disturl=https://cdn.npmmirror.com/binaries/node'
+          echo 'PLAYWRIGHT_DOWNLOAD_HOST=https://cdn.npmmirror.com/binaries/playwright'
+        } >> "$GITHUB_ENV"
+

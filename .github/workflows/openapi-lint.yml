@@ -1,0 +1,19 @@
+name: OpenAPI lint
+on:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  spectral:
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'volun-data-ci' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure-mirrors
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
+      - name: Lint the actual project contract
+        run: npx --yes --package @stoplight/spectral-cli@6.15.0 spectral lint docs/openapi.yaml --ruleset .spectral.yaml --fail-severity=error
