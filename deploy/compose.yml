@@ -1,0 +1,82 @@
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: volun_data
+      POSTGRES_USER: volun_data
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U volun_data -d volun_data']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  api:
+    image: ${API_IMAGE:?required}
+    restart: unless-stopped
+    env_file:
+      - ${RUNTIME_ENV_FILE:?required}
+    environment:
+      APP_ENV: prod
+      HTTP_ADDR: ':8080'
+      DB_DRIVER: postgres
+      DATABASE_URL: postgres://volun_data:${DB_PASSWORD:?required}@db:5432/volun_data?sslmode=disable
+      FRONTEND_URL: https://${DEPLOY_HOST:?required}
+      SSO_REDIRECT_URI: https://${DEPLOY_HOST:?required}/auth/sso/callback
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/readyz']
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    logging: *logging
+
+  web:
+    image: ${WEB_IMAGE:?required}
+    restart: unless-stopped
+    networks: [default, proxy]
+    labels:
+      - traefik.enable=true
+      - volun-data.proxy=${PROXY_NETWORK:-volun-data-proxy}
+      - traefik.docker.network=${PROXY_NETWORK:-volun-data-proxy}
+      - 'traefik.http.routers.${ROUTER_ID:?required}.rule=Host(`${DEPLOY_HOST:?required}`)'
+      - traefik.http.routers.${ROUTER_ID:?required}.entrypoints=web
+      - traefik.http.routers.${ROUTER_ID:?required}.service=${ROUTER_ID:?required}
+      - traefik.http.services.${ROUTER_ID:?required}.loadbalancer.server.port=8080
+      - traefik.http.services.${ROUTER_ID:?required}.loadbalancer.healthcheck.path=/readyz
+      - traefik.http.services.${ROUTER_ID:?required}.loadbalancer.healthcheck.interval=5s
+    depends_on:
+      api:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:8080/readyz']
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    logging: *logging
+
+volumes:
+  postgres:
+
+networks:
+  proxy:
+    external: true
+    name: ${PROXY_NETWORK:-volun-data-proxy}

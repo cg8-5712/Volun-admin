@@ -13,3 +13,5 @@
 .codex/
 
 web/preview
+
+/.build/
