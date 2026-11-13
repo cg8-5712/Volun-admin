@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backend:
+    uses: ./.github/workflows/backend-ci.yml
+  frontend:
+    uses: ./.github/workflows/web-ci.yml
+  infrastructure:
+    uses: ./.github/workflows/quality-pr.yml
+  openapi:
+    uses: ./.github/workflows/openapi-lint.yml
+  react:
+    uses: ./.github/workflows/react-doctor.yml
+  security:
+    uses: ./.github/workflows/security.yml
+  preview:
+    needs: [backend, frontend, infrastructure, openapi, react, security]
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/preview.yml
+  release:
+    needs: preview
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml

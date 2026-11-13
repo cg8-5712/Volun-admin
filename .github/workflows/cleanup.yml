@@ -1,0 +1,35 @@
+name: cleanup
+
+on:
+  # Only the default-branch workflow is used; never check out the PR head.
+  pull_request_target:
+    types: [closed]
+  delete:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'delete' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: [self-hosted, linux, x64, volun-data-preview]
+    timeout-minutes: 20
+    environment: preview
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Compute environment to stop
+        id: identity
+        shell: bash
+        run: bash deploy/deploy-local.sh identity >> "$GITHUB_OUTPUT"
+      - name: Stop preview and let Traefik remove its route
+        if: steps.identity.outputs.id != 'production'
+        shell: bash
+        env:
+          DEPLOY_ID: ${{ steps.identity.outputs.id }}
+          DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT || '/var/lib/volun-data' }}
+        run: bash deploy/deploy-local.sh cleanup

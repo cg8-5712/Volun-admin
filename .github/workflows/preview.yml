@@ -1,0 +1,138 @@
+name: preview
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  integration:
+    runs-on: [self-hosted, linux, x64, volun-data-preview]
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: volun-data-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      API_IMAGE: volun-data-ci-api:${{ github.run_id }}-${{ github.run_attempt }}
+      WEB_IMAGE: volun-data-ci-web:${{ github.run_id }}-${{ github.run_attempt }}
+      DEPLOY_HOST: ci.volun-data.cg8.tech
+      ROUTER_ID: volun-data-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      PROXY_NETWORK: volun-data-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      PROXY_PORT: '0'
+      PROXY_BIND_ADDR: 127.0.0.1
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure-mirrors
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
+      - name: Build preview API and frontend
+        run: |
+          mkdir -p .build
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o .build/api ./cmd/api
+          npm install --global yarn@1.22.22
+          yarn --cwd web install --frozen-lockfile --non-interactive
+          yarn --cwd web build
+          cp -R web/dist .build/web
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: preview-api-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/api
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: preview-web-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/web
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+      - name: Smoke test PostgreSQL, API, Nginx and Traefik discovery
+        run: |
+          set -euo pipefail
+          export DB_PASSWORD="$(openssl rand -hex 24)"
+          export RUNTIME_ENV_FILE="$GITHUB_WORKSPACE/.build/ci.env"
+          touch "$RUNTIME_ENV_FILE"
+          docker compose -p "${COMPOSE_PROJECT_NAME}-proxy" -f deploy/compose.proxy.yml config --quiet
+          docker compose -p "${COMPOSE_PROJECT_NAME}-proxy" -f deploy/compose.proxy.yml up -d --wait --wait-timeout 120
+          chmod 555 .build/api
+          cp deploy/nginx.conf .build/nginx.conf
+          docker build -f deploy/Dockerfile.api -t "$API_IMAGE" .build
+          docker build -f deploy/Dockerfile.web -t "$WEB_IMAGE" .build
+          docker compose -f deploy/compose.yml config --quiet
+          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 240
+          endpoint="$(docker compose -p "${COMPOSE_PROJECT_NAME}-proxy" -f deploy/compose.proxy.yml port traefik 80)"
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 -H "Host: $DEPLOY_HOST" "http://$endpoint/readyz"
+          curl -fsS --max-time 10 -H "Host: $DEPLOY_HOST" "http://$endpoint/" | grep -q '<html'
+          curl -fsS --max-time 10 -H "Host: $DEPLOY_HOST" "http://$endpoint/signup" | grep -q '<html'
+          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H 'Host: undeployed.invalid' "http://$endpoint/")" = 404
+          # Change the exact Host label and verify Docker discovery replaces the route.
+          previous_host="$DEPLOY_HOST"
+          export DEPLOY_HOST=updated-ci.volun-data.cg8.tech
+          docker compose -f deploy/compose.yml up -d --wait --wait-timeout 240
+          curl -fsS --retry 20 --retry-all-errors --retry-delay 1 --max-time 5 -H "Host: $DEPLOY_HOST" "http://$endpoint/readyz"
+          test "$(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' -H "Host: $previous_host" "http://$endpoint/")" = 404
+      - name: Remove only this CI stack and its test database
+        if: always()
+        env:
+          DB_PASSWORD: cleanup-placeholder
+          RUNTIME_ENV_FILE: ${{ github.workspace }}/.build/ci.env
+        run: |
+          mkdir -p .build
+          touch "$RUNTIME_ENV_FILE"
+          docker compose -f deploy/compose.yml down --volumes --remove-orphans
+          docker compose -p "${COMPOSE_PROJECT_NAME}-proxy" -f deploy/compose.proxy.yml down --remove-orphans
+          docker image rm "$API_IMAGE" "$WEB_IMAGE" || true
+
+  deploy:
+    needs: integration
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name != 'pull_request' ||
+       (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft))
+    runs-on: [self-hosted, linux, x64, volun-data-preview]
+    timeout-minutes: 20
+    environment:
+      name: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && github.event_name != 'pull_request' && 'production' || 'preview' }}
+      url: ${{ steps.identity.outputs.origin }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: preview-api-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build
+      - uses: actions/download-artifact@fa0a91b85d4f404e444e00e005971372dc801d16 # v4.1.8
+        with:
+          name: preview-web-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .build/web
+      - name: Compute deployment identity
+        id: identity
+        run: bash deploy/deploy-local.sh identity >> "$GITHUB_OUTPUT"
+      - name: Deploy through local Traefik
+        env:
+          DEPLOY_ID: ${{ steps.identity.outputs.id }}
+          DEPLOY_HOST: ${{ steps.identity.outputs.host }}
+          DEPLOY_REVISION: ${{ github.sha }}
+          DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT || '/var/lib/volun-data' }}
+          RUNTIME_ENV_FILE: ${{ vars.RUNTIME_ENV_FILE || (steps.identity.outputs.id == 'production' && '/etc/volun-data/production.env' || '/etc/volun-data/preview.env') }}
+          GH_TOKEN: ${{ github.token }}
+          PROXY_NETWORK: ${{ vars.PROXY_NETWORK || 'volun-data-proxy' }}
+          PROXY_PORT: ${{ vars.PROXY_PORT || '80' }}
+          PROXY_BIND_ADDR: ${{ vars.PROXY_BIND_ADDR || '0.0.0.0' }}
+        run: bash deploy/deploy-local.sh deploy
+      - name: Publish deployment URL in run summary
+        env:
+          ORIGIN: ${{ steps.identity.outputs.origin }}
+        run: echo "Deployment ready at ${ORIGIN}" >> "$GITHUB_STEP_SUMMARY"
