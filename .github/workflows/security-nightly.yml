@@ -1,0 +1,13 @@
+name: Security checks
+on:
+  schedule:
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-nightly
+  cancel-in-progress: true
+jobs:
+  security:
+    uses: ./.github/workflows/security.yml

@@ -1,0 +1,56 @@
+name: security
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  go-security:
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'volun-data-ci' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure-mirrors
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7
+        with:
+          go-version-file: go.mod
+      - name: Reachable Go vulnerabilities
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+      - name: Go security static analysis
+        if: ${{ !cancelled() }}
+        run: go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 ./...
+
+  frontend-audit:
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-latest' || 'volun-data-ci' }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/configure-mirrors
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6
+        with:
+          node-version: 24
+      - run: npm install --global yarn@1.22.22
+      - name: Audit all frontend dependencies
+        working-directory: web
+        run: |
+          # Yarn's exit code is a severity bitmask; --level only filters output.
+          status=0
+          yarn audit --json --registry=https://registry.npmjs.org > audit.jsonl || status=$?
+          cat audit.jsonl
+          # Fail on registry errors as well as high/critical findings.
+          python3 -c 'import json; rows=[json.loads(line) for line in open("audit.jsonl") if line.strip()]; assert any(row.get("type")=="auditSummary" for row in rows), "Missing audit summary"; assert not any(row.get("type")=="error" for row in rows), "Audit registry error"'
+          if (( status & 24 || status > 31 )); then exit 1; fi
+
+  secrets:
+    uses: ./.github/workflows/secrets-gitleaks.yml
