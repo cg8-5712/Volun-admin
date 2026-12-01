@@ -2,7 +2,7 @@
 services:
   traefik:
     # Match Angui's Docker API compatible patch version.
-    image: traefik:v3.6.22
+    image: traefik:v3.8.0
     restart: unless-stopped
     command:
       - --providers.docker=true
