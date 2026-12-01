@@ -1,0 +1,13 @@
+.git
+.github
+.agents
+.codex
+.env*
+.build
+bin
+data
+web/dist
+web/node_modules
+web/preview
+web/browser-check
+**/.env*
