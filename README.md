@@ -41,6 +41,23 @@ Invoke-RestMethod http://localhost:8080/api/v1/ping
 - `/readyz` 检查数据库连接，失败时返回 HTTP 503。
 - `/api/v1/ping` 返回版本化 API 示例。
 
+## Docker Compose 与外部 PostgreSQL
+
+启动前，确认已有 PostgreSQL 服务和数据库，且数据库地址能从外部 Docker 网络 `database_interval` 访问。若 PostgreSQL 运行在同一 Docker 主机上，请将数据库容器加入该网络，并在连接串中使用它的网络别名。
+
+在项目根目录的 `.env` 中设置以下变量，按数据库配置填写连接串和 SSL 参数。数据库密码中的 URL 保留字符需做百分号编码。
+
+```dotenv
+DATABASE_URL='postgres://volun_data:YOUR_PASSWORD@postgres:5432/volun_data?sslmode=require'
+DEV_ADMIN_PASSWORD='YOUR_ADMIN_PASSWORD'
+```
+
+```powershell
+docker compose up -d --build --wait
+```
+
+默认访问 `http://localhost:8080`，开发管理员账号为 `admin`。API 启动时执行数据库迁移，并按 `DEV_ADMIN_PASSWORD` 初始化或更新开发管理员账号。生产部署见 [工作流说明](.github/WORKFLOWS.md)。
+
 ## 配置
 
 服务自动读取启动工作目录下的 `.env`，显式环境变量优先。请在仓库根目录启动，可将 `.env.example` 复制为 `.env` 后填写；`.env.example` 本身不自动加载。例如：
