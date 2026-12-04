@@ -24,7 +24,7 @@
     "@types/react-dom": "^19.2.0",
     "autoprefixer": "^10.4.20",
     "jsdom": "^29.1.1",
-    "playwright-core": "^1.65.0",
+    "playwright-core": "^1.65.2",
     "postcss": "^8.4.49",
     "prettier": "^3.9.10",
     "shadcn": "^4.24.0",
