@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UI 组件预览 - 志愿服务平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom Tailwind Config */
+    @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
+    body {
+      font-family: 'Roboto', sans-serif;
+    }
+  </style>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#0D9488', hover: '#0F766E' },
+            accent: { DEFAULT: '#EA580C', hover: '#C2410C' },
+            background: '#F0FDFA',
+            foreground: '#134E4A',
+            card: '#FFFFFF',
+            muted: { DEFAULT: '#E8F1F4', foreground: '#475569' },
+            border: { DEFAULT: '#99F6E4', hover: '#5EEAD4' },
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-background dark:bg-slate-900 transition-colors">
+  <div class="min-h-screen p-8">
+    <!-- Theme Toggle -->
+    <div class="fixed top-4 right-4 z-50">
+      <button
+        onclick="toggleTheme()"
+        class="px-4 py-2 bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-md hover:bg-muted transition-colors"
+      >
+        <span class="dark:hidden">🌙 深色</span>
+        <span class="hidden dark:inline">☀️ 浅色</span>
+      </button>
+    </div>
+
+    <div class="max-w-7xl mx-auto space-y-12">
+      <!-- Header -->
+      <div class="text-center">
+        <h1 class="text-4xl font-bold text-foreground dark:text-white mb-4">
+          UI 设计系统预览
+        </h1>
+        <p class="text-muted-foreground dark:text-slate-400">
+          志愿服务平台新版视觉规范 · 支持深浅主题切换
+        </p>
+      </div>
+
+      <!-- Color Palette -->
+      <section class="bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-lg p-8">
+        <h2 class="text-2xl font-semibold text-foreground dark:text-white mb-6">配色系统</h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div>
+            <div class="h-24 bg-primary rounded-md mb-2"></div>
+            <p class="text-sm font-medium text-foreground dark:text-white">Primary</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400">#0D9488</p>
+          </div>
+          <div>
+            <div class="h-24 bg-accent rounded-md mb-2"></div>
+            <p class="text-sm font-medium text-foreground dark:text-white">Accent</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400">#EA580C</p>
+          </div>
+          <div>
+            <div class="h-24 bg-muted dark:bg-slate-700 rounded-md mb-2"></div>
+            <p class="text-sm font-medium text-foreground dark:text-white">Muted</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400">#E8F1F4</p>
+          </div>
+          <div>
+            <div class="h-24 bg-red-600 rounded-md mb-2"></div>
+            <p class="text-sm font-medium text-foreground dark:text-white">Destructive</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400">#DC2626</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <section class="bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-lg p-8">
+        <h2 class="text-2xl font-semibold text-foreground dark:text-white mb-6">按钮组件</h2>
+        <div class="flex flex-wrap gap-4">
+          <button class="px-6 h-10 bg-accent text-white rounded-md hover:bg-accent-hover hover:-translate-y-0.5 transition-all">
+            Primary
+          </button>
+          <button class="px-6 h-10 bg-white dark:bg-slate-700 text-primary dark:text-cyan-400 border border-primary dark:border-cyan-500 rounded-md hover:bg-background dark:hover:bg-slate-600 transition-all">
+            Secondary
+          </button>
+          <button class="px-6 h-10 bg-white dark:bg-slate-700 text-red-600 border border-red-600 rounded-md hover:bg-red-50 dark:hover:bg-red-900/20 transition-all">
+            Destructive
+          </button>
+          <button class="px-6 h-10 hover:bg-muted dark:hover:bg-slate-700 rounded-md transition-all text-foreground dark:text-white">
+            Ghost
+          </button>
+          <button class="px-6 h-10 bg-accent text-white rounded-md opacity-50 cursor-not-allowed">
+            Disabled
+          </button>
+        </div>
+      </section>
+
+      <!-- Inputs -->
+      <section class="bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-lg p-8">
+        <h2 class="text-2xl font-semibold text-foreground dark:text-white mb-6">输入框</h2>
+        <div class="space-y-4 max-w-md">
+          <div>
+            <label class="block text-sm font-medium text-foreground dark:text-white mb-2">项目名称</label>
+            <input
+              type="text"
+              placeholder="请输入项目名称"
+              class="w-full h-14 px-4 bg-white dark:bg-slate-900 border border-border dark:border-slate-600 rounded-md text-foreground dark:text-white focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-foreground dark:text-white mb-2">部门</label>
+            <select class="w-full h-14 px-4 bg-white dark:bg-slate-900 border border-border dark:border-slate-600 rounded-md text-foreground dark:text-white focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all">
+              <option>全部部门</option>
+              <option>学生处</option>
+              <option>团委</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Badges -->
+      <section class="bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-lg p-8">
+        <h2 class="text-2xl font-semibold text-foreground dark:text-white mb-6">状态标签</h2>
+        <div class="flex flex-wrap gap-3">
+          <span class="inline-flex items-center px-3 py-1 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded text-xs font-medium border-l-2 border-slate-500">
+            草稿
+          </span>
+          <span class="inline-flex items-center px-3 py-1 bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded text-xs font-medium border-l-2 border-teal-600">
+            招募中
+          </span>
+          <span class="inline-flex items-center px-3 py-1 bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded text-xs font-medium border-l-2 border-teal-600">
+            服务中
+          </span>
+          <span class="inline-flex items-center px-3 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium border-l-2 border-green-600">
+            已完成
+          </span>
+          <span class="inline-flex items-center px-3 py-1 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-300 rounded text-xs font-medium border-l-2 border-red-600">
+            已驳回
+          </span>
+          <span class="inline-flex items-center px-3 py-1 bg-yellow-50 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-300 rounded text-xs font-medium border-l-2 border-yellow-600">
+            待审核
+          </span>
+        </div>
+      </section>
+
+      <!-- Cards -->
+      <section class="bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-lg p-8">
+        <h2 class="text-2xl font-semibold text-foreground dark:text-white mb-6">卡片组件</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 border border-border dark:border-slate-600 rounded-lg p-6 hover:border-primary hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer">
+            <h3 class="font-semibold text-foreground dark:text-white mb-2">项目总数</h3>
+            <p class="text-3xl font-bold text-primary">128</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400 mt-2">较上月 +12</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-border dark:border-slate-600 rounded-lg p-6 hover:border-primary hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer">
+            <h3 class="font-semibold text-foreground dark:text-white mb-2">志愿者数</h3>
+            <p class="text-3xl font-bold text-primary">1,247</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400 mt-2">较上月 +83</p>
+          </div>
+          <div class="bg-white dark:bg-slate-900 border border-border dark:border-slate-600 rounded-lg p-6 hover:border-primary hover:-translate-y-1 hover:shadow-lg transition-all cursor-pointer">
+            <h3 class="font-semibold text-foreground dark:text-white mb-2">总服务时长</h3>
+            <p class="text-3xl font-bold text-primary">3,456h</p>
+            <p class="text-xs text-muted-foreground dark:text-slate-400 mt-2">较上月 +234h</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Table -->
+      <section class="bg-card dark:bg-slate-800 border border-border dark:border-slate-700 rounded-lg overflow-hidden">
+        <div class="p-8 pb-0">
+          <h2 class="text-2xl font-semibold text-foreground dark:text-white mb-6">数据表格</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead class="bg-background dark:bg-slate-900">
+              <tr>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground dark:text-slate-400">
+                  编号
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground dark:text-slate-400">
+                  项目名称
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground dark:text-slate-400">
+                  负责人
+                </th>
+                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-muted-foreground dark:text-slate-400">
+                  状态
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-t border-border dark:border-slate-700 hover:bg-background dark:hover:bg-slate-900 transition-colors">
+                <td class="px-6 py-4 font-mono text-xs text-muted-foreground dark:text-slate-400">PRJ-001</td>
+                <td class="px-6 py-4 text-foreground dark:text-white">社区志愿服务</td>
+                <td class="px-6 py-4 text-muted-foreground dark:text-slate-400">张三</td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center px-3 py-1 bg-teal-50 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 rounded text-xs font-medium border-l-2 border-teal-600">
+                    进行中
+                  </span>
+                </td>
+              </tr>
+              <tr class="border-t border-border dark:border-slate-700 hover:bg-background dark:hover:bg-slate-900 transition-colors">
+                <td class="px-6 py-4 font-mono text-xs text-muted-foreground dark:text-slate-400">PRJ-002</td>
+                <td class="px-6 py-4 text-foreground dark:text-white">敬老院慰问</td>
+                <td class="px-6 py-4 text-muted-foreground dark:text-slate-400">李四</td>
+                <td class="px-6 py-4">
+                  <span class="inline-flex items-center px-3 py-1 bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-300 rounded text-xs font-medium border-l-2 border-green-600">
+                    已完成
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      document.documentElement.classList.toggle('dark');
+    }
+  </script>
+</body>
+</html>

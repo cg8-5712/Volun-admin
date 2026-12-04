@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>志愿服务平台 — 首页门户</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --color-primary: #0D9488;
+      --color-secondary: #14B8A6;
+      --color-accent: #EA580C;
+      --color-background: #F0FDFA;
+      --color-card: #FFFFFF;
+      --color-foreground: #134E4A;
+      --color-muted-foreground: #475569;
+      --color-border: #99F6E4;
+      --color-destructive: #DC2626;
+      --color-ring: #0D9488;
+
+      --space-8: 8px;
+      --space-16: 16px;
+      --space-24: 24px;
+      --space-32: 32px;
+      --space-48: 48px;
+      --space-64: 64px;
+
+      --sidebar-width: 224px;
+      --header-height: 64px;
+    }
+
+    body {
+      font-family: 'Roboto', "Source Han Sans SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--color-foreground);
+      background: var(--color-background);
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-width) 1fr;
+      grid-template-rows: var(--header-height) 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      grid-row: 1 / -1;
+      background: var(--color-card);
+      border-right: 1px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-24) 0;
+    }
+
+    .logo {
+      padding: 0 var(--space-24) var(--space-24);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--color-primary);
+      border-bottom: 1px solid var(--color-border);
+      margin-bottom: var(--space-16);
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-16);
+      padding: 12px var(--space-24);
+      color: var(--color-muted-foreground);
+      text-decoration: none;
+      position: relative;
+      transition: all 150ms ease;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .nav-item:hover {
+      background: var(--color-background);
+      color: var(--color-primary);
+    }
+
+    .nav-item.active {
+      background: #CCFBF1;
+      color: var(--color-primary);
+    }
+
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--color-primary);
+    }
+
+    .nav-icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+
+    .header {
+      grid-column: 2;
+      background: var(--color-card);
+      border-bottom: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 var(--space-32);
+    }
+
+    .breadcrumb {
+      font-size: 14px;
+      color: var(--color-muted-foreground);
+    }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: var(--space-16);
+      cursor: pointer;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--color-primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .main-content {
+      grid-column: 2;
+      padding: var(--space-48) var(--space-32);
+      max-width: 1200px;
+      width: 100%;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+      border-radius: 16px;
+      padding: var(--space-48);
+      color: white;
+      margin-bottom: var(--space-48);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 400px;
+      height: 400px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: var(--space-16);
+      line-height: 1.3;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      opacity: 0.95;
+      margin-bottom: var(--space-32);
+      max-width: 600px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: var(--space-48);
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hero-stat-value {
+      font-size: 36px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-stat-label {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: var(--space-8);
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+      margin-bottom: var(--space-48);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--color-foreground);
+      margin-bottom: var(--space-24);
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--space-24);
+    }
+
+    .action-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 12px;
+      padding: var(--space-24);
+      cursor: pointer;
+      transition: all 150ms ease;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .action-card:hover {
+      border-color: var(--color-primary);
+      box-shadow: 0 8px 24px rgba(13, 148, 136, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .action-card:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    .action-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: var(--space-16);
+    }
+
+    .action-icon.primary {
+      background: rgba(13, 148, 136, 0.1);
+      color: var(--color-primary);
+    }
+
+    .action-icon.accent {
+      background: rgba(234, 88, 12, 0.1);
+      color: var(--color-accent);
+    }
+
+    .action-icon.secondary {
+      background: rgba(20, 184, 166, 0.1);
+      color: var(--color-secondary);
+    }
+
+    .action-icon.muted {
+      background: rgba(71, 85, 105, 0.1);
+      color: var(--color-muted-foreground);
+    }
+
+    .action-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: var(--space-8);
+      color: var(--color-foreground);
+    }
+
+    .action-desc {
+      font-size: 13px;
+      color: var(--color-muted-foreground);
+      line-height: 1.5;
+    }
+
+    /* Recent Activity */
+    .recent-section {
+      margin-bottom: var(--space-48);
+    }
+
+    .activity-list {
+      background: var(--color-card);
+      border-radius: 12px;
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: var(--space-16);
+      padding: var(--space-16) var(--space-24);
+      border-bottom: 1px solid var(--color-border);
+      transition: background 150ms ease;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-item:hover {
+      background: var(--color-background);
+    }
+
+    .activity-icon-wrapper {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .activity-icon-wrapper.create {
+      background: rgba(13, 148, 136, 0.1);
+      color: var(--color-primary);
+    }
+
+    .activity-icon-wrapper.edit {
+      background: rgba(234, 88, 12, 0.1);
+      color: var(--color-accent);
+    }
+
+    .activity-icon-wrapper.approve {
+      background: rgba(22, 101, 52, 0.1);
+      color: #166534;
+    }
+
+    .activity-content {
+      flex: 1;
+    }
+
+    .activity-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-foreground);
+      margin-bottom: 4px;
+    }
+
+    .activity-time {
+      font-size: 12px;
+      color: var(--color-muted-foreground);
+    }
+
+    .activity-action {
+      color: var(--color-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 150ms ease;
+    }
+
+    .activity-action:hover {
+      color: var(--color-secondary);
+    }
+
+    /* Announcements */
+    .announcements {
+      background: var(--color-card);
+      border-radius: 12px;
+      border: 1px solid var(--color-border);
+      padding: var(--space-24);
+    }
+
+    .announcement-item {
+      padding: var(--space-16);
+      border-radius: 8px;
+      margin-bottom: var(--space-16);
+      border-left: 3px solid var(--color-primary);
+      background: var(--color-background);
+    }
+
+    .announcement-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .announcement-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--color-foreground);
+      margin-bottom: var(--space-8);
+    }
+
+    .announcement-content {
+      font-size: 13px;
+      color: var(--color-muted-foreground);
+      line-height: 1.6;
+      margin-bottom: var(--space-8);
+    }
+
+    .announcement-meta {
+      font-size: 12px;
+      color: var(--color-muted-foreground);
+      display: flex;
+      align-items: center;
+      gap: var(--space-8);
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--color-muted-foreground);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-8);
+      height: 40px;
+      padding: 0 var(--space-24);
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 150ms ease;
+      border: none;
+      outline: none;
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--color-accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #C2410C;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: fixed;
+        left: -100%;
+        width: 280px;
+        z-index: 100;
+        transition: left 200ms ease;
+      }
+      .header {
+        grid-column: 1;
+      }
+      .main-content {
+        grid-column: 1;
+        padding: var(--space-24) var(--space-16);
+      }
+      .hero {
+        padding: var(--space-32);
+      }
+      .hero-title {
+        font-size: 24px;
+      }
+      .hero-stats {
+        gap: var(--space-24);
+      }
+      .hero-stat-value {
+        font-size: 28px;
+      }
+      .action-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 400ms ease;
+    }
+
+    .stagger-1 { animation-delay: 0ms; }
+    .stagger-2 { animation-delay: 50ms; }
+    .stagger-3 { animation-delay: 100ms; }
+    .stagger-4 { animation-delay: 150ms; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block;vertical-align:middle;margin-right:8px;"><path d="M12 21C12 21 4 13.5 4 8a8 8 0 0 1 16 0c0 5.5-8 13-8 13z"/><circle cx="12" cy="8" r="2"/></svg>
+        志愿服务平台
+      </div>
+
+      <nav>
+        <div class="label" style="padding: 8px 24px 8px;">功能模块</div>
+        <a class="nav-item active" href="#home">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          首页
+        </a>
+        <a class="nav-item" href="#dashboard">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          工作台
+        </a>
+        <a class="nav-item" href="#projects">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          项目台账
+        </a>
+        <a class="nav-item" href="#recruit">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          招募管理
+        </a>
+        <a class="nav-item" href="#hours">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          时长登记
+        </a>
+        <a class="nav-item" href="#materials">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          项目材料
+        </a>
+        <a class="nav-item" href="#approvals">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          审核流程
+        </a>
+      </nav>
+
+      <div style="margin-top:auto;padding:16px 24px;border-top:1px solid var(--color-border);font-size:12px;color:var(--color-muted-foreground);">
+        v2 设计预览
+      </div>
+    </aside>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="breadcrumb">
+        <span style="font-weight:500;color:var(--color-foreground);">首页</span>
+      </div>
+      <div class="user-menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted-foreground)" stroke-width="1.5"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="user-avatar">张</div>
+        <span style="font-size:14px;color:var(--color-foreground);">张小明</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--color-muted-foreground)" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+      <!-- Hero Section -->
+      <section class="hero fade-in">
+        <div class="hero-content">
+          <h1 class="hero-title">你好，张小明 👋</h1>
+          <p class="hero-subtitle">
+            欢迎回到志愿服务管理平台。今天是 <strong>2026 年 12 月 4 日</strong>，国际志愿者日即将到来，让我们一起用行动传递温暖。
+          </p>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <div class="hero-stat-value">12</div>
+              <div class="hero-stat-label">我负责的项目</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">86</div>
+              <div class="hero-stat-label">注册志愿者</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">1,248</div>
+              <div class="hero-stat-label">累计服务小时</div>
+            </div>
+            <div class="hero-stat">
+              <div class="hero-stat-value">3</div>
+              <div class="hero-stat-label">待处理事项</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Actions -->
+      <section class="quick-actions">
+        <h2 class="section-title">快速操作</h2>
+        <div class="action-grid">
+          <a href="#new-project" class="action-card fade-in stagger-1">
+            <div class="action-icon accent">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </div>
+            <div class="action-title">新建立项</div>
+            <div class="action-desc">创建新的志愿服务项目，填写基本信息并提交审批</div>
+          </a>
+
+          <a href="#recruit" class="action-card fade-in stagger-2">
+            <div class="action-icon primary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="action-title">招募志愿者</div>
+            <div class="action-desc">为项目添加志愿者名单，支持手动录入和批量导入</div>
+          </a>
+
+          <a href="#hours" class="action-card fade-in stagger-3">
+            <div class="action-icon secondary">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
+            <div class="action-title">登记时长</div>
+            <div class="action-desc">记录志愿者服务时长，支持按场次批量录入</div>
+          </a>
+
+          <a href="#materials" class="action-card fade-in stagger-4">
+            <div class="action-icon muted">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="action-title">生成材料</div>
+            <div class="action-desc">自动生成项目立项申请表及相关审批材料</div>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="recent-section">
+        <h2 class="section-title">最近动态</h2>
+        <div class="activity-list">
+          <div class="activity-item">
+            <div class="activity-icon-wrapper create">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">创建了项目「2025 年春季图书馆义工活动」</div>
+              <div class="activity-time">2 小时前</div>
+            </div>
+            <a href="#" class="activity-action">查看 →</a>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-icon-wrapper edit">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">更新了项目「社区环保宣传项目」的场次信息</div>
+              <div class="activity-time">昨天 16:30</div>
+            </div>
+            <a href="#" class="activity-action">查看 →</a>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-icon-wrapper approve">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">项目「留守儿童助教计划」已通过审批</div>
+              <div class="activity-time">3 天前</div>
+            </div>
+            <a href="#" class="activity-action">查看 →</a>
+          </div>
+
+          <div class="activity-item">
+            <div class="activity-icon-wrapper create">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+            </div>
+            <div class="activity-content">
+              <div class="activity-title">为「图书馆义工活动」新增了 12 名志愿者</div>
+              <div class="activity-time">5 天前</div>
+            </div>
+            <a href="#" class="activity-action">查看 →</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Announcements -->
+      <section>
+        <h2 class="section-title">平台公告</h2>
+        <div class="announcements">
+          <div class="announcement-item">
+            <div class="announcement-title">🎉 国际志愿者日活动即将开始</div>
+            <div class="announcement-content">
+              12 月 5 日是国际志愿者日，学校将举办系列志愿服务活动。请各项目负责人提前做好准备，确保活动顺利开展。
+            </div>
+            <div class="announcement-meta">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>2026-12-01 发布</span>
+            </div>
+          </div>
+
+          <div class="announcement-item" style="border-left-color: #EA580C;">
+            <div class="announcement-title">📋 时长认定流程更新通知</div>
+            <div class="announcement-content">
+              为提升审核效率，时长认定流程已优化。活动管理员登记后，由数据管理员复核确认。详情请查看操作手册。
+            </div>
+            <div class="announcement-meta">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>2026-11-28 发布</span>
+            </div>
+          </div>
+
+          <div class="announcement-item" style="border-left-color: #14B8A6;">
+            <div class="announcement-title">✨ 平台 v2 界面升级完成</div>
+            <div class="announcement-content">
+              新版界面采用更友好的设计语言，优化了操作流程和视觉体验。如遇问题请联系技术支持。
+            </div>
+            <div class="announcement-meta">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>2026-11-25 发布</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Nav active state
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+      });
+    });
+
+    // Smooth scroll for links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // Welcome time-based greeting
+    function updateGreeting() {
+      const hour = new Date().getHours();
+      const heroTitle = document.querySelector('.hero-title');
+      let greeting = '你好';
+
+      if (hour >= 5 && hour < 12) {
+        greeting = '早上好';
+      } else if (hour >= 12 && hour < 18) {
+        greeting = '下午好';
+      } else if (hour >= 18 && hour < 23) {
+        greeting = '晚上好';
+      } else {
+        greeting = '夜深了';
+      }
+
+      heroTitle.textContent = `${greeting}，张小明 👋`;
+    }
+
+    updateGreeting();
+  </script>
+</body>
+</html>
