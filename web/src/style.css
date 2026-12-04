@@ -1,7 +1,5 @@
 ﻿:root {
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: var(--text-strong);
-  background: var(--page-bg);
+  font-family: Roboto, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
   font-synthesis: none;
   --blue: var(--accent);
   --muted: var(--text-muted);

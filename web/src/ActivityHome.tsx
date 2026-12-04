@@ -9,7 +9,6 @@ import type {
   ModalProps,
 } from "./types.ts";
 import React, { useEffect, useRef, useState } from "react";
-import "./activity.css";
 
 const pendingStatuses = ["立项", "筹备", "招募", "结项", "意向"];
 const initialForm: CreateProject = {

@@ -27,7 +27,7 @@ export function applyTheme() {
   document.documentElement.style.colorScheme = resolved;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", resolved === "dark" ? "#101722" : "#f5f7fb");
+    ?.setAttribute("content", resolved === "dark" ? "#0f172a" : "#f8fafc");
   return `${mode}:${resolved}`;
 }
 

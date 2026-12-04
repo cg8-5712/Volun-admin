@@ -19,7 +19,7 @@ FROM node:24-bookworm-slim AS web-build
 WORKDIR /src
 COPY web/package.json web/yarn.lock web/.yarnrc ./
 RUN yarn install --frozen-lockfile --non-interactive
-COPY web/index.html web/tsconfig.json web/vite.config.ts ./
+COPY web/index.html web/tsconfig.json web/vite.config.ts web/postcss.config.js web/tailwind.config.js ./
 COPY web/src ./src
 RUN yarn build
 

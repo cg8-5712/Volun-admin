@@ -3,10 +3,28 @@ import type { WorkspaceProps, ProjectList, CreateProject } from "../types.ts";
 import React, { useEffect, useRef, useState } from "react";
 import WorkspaceShell from "../components/WorkspaceShell.tsx";
 import Icon from "../components/Icon.tsx";
-import Badge from "../components/Badge.tsx";
-import Modal from "../components/Modal.tsx";
 import { projectStatuses } from "../lib/constants.ts";
 import { exportCSV } from "../lib/drafts.tsx";
+import {
+  Button,
+  Input,
+  Select,
+  Badge,
+  Card,
+  CardHeader,
+  CardContent,
+  Dialog,
+  Alert,
+} from "../components/ui";
+import type { BadgeVariant } from "../components/ui/Badge.tsx";
+
+const statusVariants: Record<string, BadgeVariant> = {
+  招募: "active",
+  进行: "active",
+  审核: "warning",
+  通过: "completed",
+  驳回: "rejected",
+};
 
 const initialForm = {
   name: "",
@@ -214,6 +232,44 @@ export default function ProjectsPage({
   const totalPages = data
     ? Math.max(1, Math.ceil(data.total / data.page_size))
     : 1;
+
+  const stats = data
+    ? [
+        {
+          label: "全部项目",
+          value: data.summary.project_count,
+          unit: "项",
+          description: isSuper
+            ? "当前权限：全部项目"
+            : isData
+              ? "当前权限：已提交项目"
+              : "当前权限：本人创建",
+          icon: "folder",
+        },
+        {
+          label: "正在招募",
+          value: data.summary.recruiting_count,
+          unit: "项",
+          description: "处于招募阶段",
+          icon: "people",
+        },
+        {
+          label: "待跟进",
+          value: data.summary.pending_count,
+          unit: "项",
+          description: "立项、筹备、招募、结项、意向",
+          icon: "check",
+        },
+        {
+          label: "认定时长",
+          value: data.summary.recognized_hours ?? "—",
+          unit: "小时",
+          description: "时长模块暂未接入",
+          icon: "clock",
+        },
+      ]
+    : [];
+
   return (
     <WorkspaceShell
       session={session}
@@ -224,414 +280,493 @@ export default function ProjectsPage({
       logoutPending={logoutPending}
       projectCount={data?.summary?.project_count}
     >
-      <div className="page-heading">
-        <div>
-          <h1>{title}</h1>
-          {section && (
-            <p>
-              选择项目后
-              {section === "hours"
-                ? "登记、补录或查看服务时长"
-                : "编辑、生成或下载附件1材料"}
-              。
+      <div className="max-w-[1400px] mx-auto space-y-6">
+        {/* Page Header */}
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-foreground mb-2">{title}</h1>
+            {section && (
+              <p className="text-muted-foreground">
+                选择项目后
+                {section === "hours"
+                  ? "登记、补录或查看服务时长"
+                  : "编辑、生成或下载附件1材料"}
+                。
+              </p>
+            )}
+            <p className="text-muted-foreground">
+              从立项到归档，在一个地方管理志愿服务全流程。
             </p>
-          )}
-          <p>从立项到归档，在一个地方管理志愿服务全流程。</p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Button variant="secondary" onClick={exportSelected}>
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              导出所选
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!canCreate}
+              onClick={() => setCreating(true)}
+            >
+              <svg
+                className="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              新建项目
+            </Button>
+          </div>
         </div>
-        <div className="activity-actions">
-          <button className="button secondary" onClick={exportSelected}>
-            <Icon name="download" />
-            导出所选
-          </button>
-          <button
-            className="button primary"
-            disabled={!canCreate}
-            onClick={() => setCreating(true)}
-          >
-            <Icon name="plus" />
-            新建项目
-          </button>
+
+        {/* Notifications */}
+        {parentError && (
+          <Alert variant="error" onClose={() => {}}>
+            {parentError}
+          </Alert>
+        )}
+        {notice && (
+          <Alert variant="success" onClose={() => setNotice("")}>
+            {notice}
+          </Alert>
+        )}
+
+        {/* Stats Cards */}
+        {data && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            {stats.map((stat) => (
+              <Card key={stat.label} className="hover:shadow-md transition-shadow">
+                <CardContent>
+                  <div className="flex items-start justify-between mb-4">
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {stat.label}
+                    </span>
+                    <span className="activity-stat-icon">
+                      <Icon name={stat.icon} />
+                    </span>
+                  </div>
+                  <div className="flex items-baseline gap-2 mb-2">
+                    <span className="text-3xl font-bold text-primary tabular-nums">
+                      {stat.value}
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {stat.unit}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    {stat.description}
+                  </p>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Main Content Card */}
+        <Card>
+          <CardHeader className="border-b border-border">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => {
+                  setView("all");
+                  setPage(1);
+                }}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                  view === "all"
+                    ? "bg-primary-solid text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                全部项目
+              </button>
+              <button
+                onClick={() => {
+                  setView("pending");
+                  setPage(1);
+                }}
+                className={`px-4 py-2 text-sm font-medium rounded-md transition-colors ${
+                  view === "pending"
+                    ? "bg-primary-solid text-white"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                }`}
+              >
+                待我处理
+              </button>
+            </div>
+          </CardHeader>
+
+          <CardContent className="p-6 space-y-6">
+            {/* Filters */}
+            <form onSubmit={search} className="flex flex-wrap gap-3">
+              <div className="w-full sm:w-auto sm:min-w-[240px] sm:flex-1">
+                <Input
+                  aria-label="搜索项目名称或编号"
+                  placeholder="搜索项目名称或编号"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  maxLength={160}
+                />
+              </div>
+              <Select
+                value={status}
+                onChange={(value) => {
+                  setStatus(value);
+                  setPage(1);
+                }}
+                options={[
+                  { label: "全部状态", value: "" },
+                  ...projectStatuses.map((s) => ({ label: s, value: s })),
+                ]}
+                className="w-[160px]"
+              />
+              <Select
+                value={department}
+                onChange={(value) => {
+                  setDepartment(value);
+                  setPage(1);
+                }}
+                options={[
+                  { label: "全部部门", value: "" },
+                  ...(data?.departments || []).map((d) => ({
+                    label: d,
+                    value: d,
+                  })),
+                ]}
+                className="w-[160px]"
+              />
+              <Button type="submit" variant="secondary" disabled={loading}>
+                查询
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={resetFilters}
+              >
+                重置
+              </Button>
+            </form>
+
+            {/* Filter Meta */}
+            <div className="flex items-center justify-between text-sm text-muted-foreground">
+              <span>共 {data?.total ?? 0} 个项目</span>
+              <span>保留 12 种业务状态 · 按更新时间倒序</span>
+            </div>
+
+            {/* Selection Bar */}
+            {selected.size > 0 && (
+              <div className="flex items-center gap-4 p-3 bg-primary/10 border border-primary/20 rounded-md">
+                <span className="text-sm">
+                  已选 <strong className="font-semibold">{selected.size}</strong> 项
+                </span>
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={exportSelected}
+                >
+                  导出所选
+                </Button>
+                <Button
+                  variant="link"
+                  size="sm"
+                  onClick={() => setSelected(new Set<string>())}
+                >
+                  取消选择
+                </Button>
+              </div>
+            )}
+
+            {/* Content */}
+            {error ? (
+              <div className="text-center py-16">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-destructive/10 text-destructive mb-4">
+                  <svg
+                    className="w-8 h-8"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+                <h2 className="text-lg font-semibold text-foreground mb-2">
+                  台账暂时无法读取
+                </h2>
+                <p className="text-muted-foreground mb-6">{error}</p>
+                <Button variant="secondary" onClick={load}>
+                  重新加载
+                </Button>
+              </div>
+            ) : loading && !data ? (
+              <div className="text-center py-16 text-muted-foreground">
+                正在读取项目台账…
+              </div>
+            ) : data?.items?.length ? (
+              <>
+                {/* Table */}
+                <div className="border border-border rounded-lg overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="bg-muted/50 border-b border-border">
+                        <tr>
+                          <th className="w-12 px-4 py-3 text-left">
+                            <input
+                              type="checkbox"
+                              checked={
+                                data.items.length > 0 &&
+                                selected.size === data.items.length
+                              }
+                              onChange={toggleAll}
+                              className="rounded border-border"
+                            />
+                          </th>
+                          <th className="px-4 py-3 text-left font-medium text-foreground">
+                            项目名称 / 编号
+                          </th>
+                          <th className="px-4 py-3 text-left font-medium text-foreground">
+                            活动负责人
+                          </th>
+                          <th className="px-4 py-3 text-left font-medium text-foreground">
+                            涉及部门
+                          </th>
+                          <th className="px-4 py-3 text-left font-medium text-foreground">
+                            活动时间 / 地点
+                          </th>
+                          <th className="px-4 py-3 text-left font-medium text-foreground">
+                            当前状态
+                          </th>
+                          <th className="px-4 py-3 text-left font-medium text-foreground">
+                            常用操作
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border">
+                        {data.items.map((p) => (
+                          <tr
+                            key={p.id}
+                            className="hover:bg-muted/30 transition-colors"
+                          >
+                            <td className="px-4 py-3">
+                              <input
+                                type="checkbox"
+                                checked={selected.has(p.id)}
+                                onChange={() => toggle(p.id)}
+                                className="rounded border-border"
+                              />
+                            </td>
+                            <td className="px-4 py-3">
+                              <button
+                                onClick={() => openProject(p.id)}
+                                className="font-medium text-primary hover:underline text-left"
+                              >
+                                {p.name}
+                              </button>
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {p.code}
+                                {p.description ? ` · ${p.description}` : ""}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex items-center gap-2">
+                                <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-xs font-medium text-primary">
+                                  {(p.owner_name || "?").slice(0, 1)}
+                                </div>
+                                <span>{p.owner_name || "—"}</span>
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">{p.department}</td>
+                            <td className="px-4 py-3">
+                              <div className="text-foreground">
+                                {p.starts_on} 至 {p.ends_on}
+                              </div>
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {p.location}
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <Badge variant={statusVariants[p.status] ?? "draft"}>
+                                {p.status}
+                              </Badge>
+                              <div className="text-xs text-muted-foreground mt-1">
+                                {
+                                  ({
+                                    draft: "立项草稿",
+                                    pending: "待立项审核",
+                                    approved: "立项通过",
+                                    returned: "立项退回",
+                                  } as Record<string, string>)[p.approval || ""]
+                                }
+                              </div>
+                            </td>
+                            <td className="px-4 py-3">
+                              <div className="flex flex-wrap gap-2">
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  onClick={() => openProject(p.id)}
+                                >
+                                  详情
+                                </Button>
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  onClick={() =>
+                                    onNavigate(`/projects/${p.id}?tab=recruit`)
+                                  }
+                                >
+                                  成员
+                                </Button>
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  onClick={() =>
+                                    onNavigate(`/hours?project=${p.id}`)
+                                  }
+                                >
+                                  时长
+                                </Button>
+                                <Button
+                                  variant="link"
+                                  size="sm"
+                                  onClick={() =>
+                                    onNavigate(`/materials?project=${p.id}`)
+                                  }
+                                >
+                                  材料
+                                </Button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                {/* Pagination */}
+                <div className="flex items-center justify-between pt-4">
+                  <span className="text-sm text-muted-foreground">
+                    第 {(page - 1) * data.page_size + 1}–
+                    {Math.min(page * data.page_size, data.total)} 条，共{" "}
+                    {data.total} 条
+                  </span>
+                  <div className="flex items-center gap-4">
+                    <Button
+                      variant="secondary"
+                      disabled={page <= 1 || loading}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      上一页
+                    </Button>
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {page} / {totalPages}
+                    </span>
+                    <Button
+                      variant="secondary"
+                      disabled={page >= totalPages || loading}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      下一页
+                    </Button>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <div className="text-center py-16">
+                <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-muted text-muted-foreground mb-4">
+                  📁
+                </div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">
+                  {data?.summary?.project_count
+                    ? "没有符合条件的项目"
+                    : "从第一个志愿服务项目开始"}
+                </h3>
+                <p className="text-muted-foreground mb-6">
+                  {data?.summary?.project_count
+                    ? "试试调整筛选条件，或切换到全部项目。"
+                    : "新建立项，记录服务安排，开始后续筹备。"}
+                </p>
+                {!data?.summary?.project_count && (
+                  <Button
+                    variant="primary"
+                    disabled={!canCreate}
+                    onClick={() => setCreating(true)}
+                  >
+                    <svg
+                      className="w-4 h-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19" />
+                      <line x1="5" y1="12" x2="19" y2="12" />
+                    </svg>
+                    新建项目
+                  </Button>
+                )}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Footer */}
+        <div className="flex items-center justify-between text-sm text-muted-foreground pt-6 border-t border-border">
+          <span>北京航空航天大学 · 志愿服务项目管理平台</span>
+          <span>{title} · 真实数据</span>
         </div>
       </div>
-      {parentError && (
-        <p className="error" role="alert">
-          {parentError}
-        </p>
-      )}
-      {notice && (
-        <p className="success" role="status">
-          {notice}
-        </p>
-      )}
-      {data && (
-        <div className="activity-stats" aria-label="台账统计">
-          {(
-            [
-              [
-                "全部项目",
-                data.summary.project_count,
-                "项",
-                isSuper
-                  ? "当前权限：全部项目"
-                  : isData
-                    ? "当前权限：已提交项目"
-                    : "当前权限：本人创建",
-                "folder",
-              ],
-              [
-                "正在招募",
-                data.summary.recruiting_count,
-                "项",
-                "处于招募阶段",
-                "people",
-              ],
-              [
-                "待跟进",
-                data.summary.pending_count,
-                "项",
-                "立项、筹备、招募、结项、意向",
-                "check",
-              ],
-              [
-                "认定时长",
-                data.summary.recognized_hours ?? "—",
-                "小时",
-                "时长模块暂未接入",
-                "clock",
-              ],
-            ] as const
-          ).map(([label, value, unit, sub, ic]) => (
-            <section key={label} className="activity-stat">
-              <div>
-                <span>{label}</span>
-                <span className="activity-stat-icon">
-                  <Icon name={ic} />
-                </span>
-              </div>
-              <strong>
-                {value}
-                <small>{unit}</small>
-              </strong>
-              <p>{sub}</p>
-            </section>
-          ))}
-        </div>
-      )}
-      <section className="panel" aria-busy={loading}>
-        <div className="activity-tabs" role="group" aria-label="台账视图">
-          <button
-            className={view === "all" ? "selected" : ""}
-            aria-pressed={view === "all"}
-            onClick={() => {
-              setView("all");
-              setPage(1);
-            }}
-          >
-            全部项目
-          </button>
-          <button
-            className={view === "pending" ? "selected" : ""}
-            aria-pressed={view === "pending"}
-            onClick={() => {
-              setView("pending");
-              setPage(1);
-            }}
-          >
-            待我处理
-          </button>
-        </div>
-        <form className="workspace-filters" onSubmit={search}>
-          <label className="activity-search">
-            <Icon name="search" />
-            <input
-              maxLength={160}
-              aria-label="搜索项目名称或编号"
-              placeholder="搜索项目名称或编号"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-          <select
-            aria-label="筛选项目状态"
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">全部状态</option>
-            {projectStatuses.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="筛选部门"
-            value={department}
-            onChange={(e) => {
-              setDepartment(e.target.value);
-              setPage(1);
-            }}
-          >
-            <option value="">全部部门</option>
-            {(data?.departments || []).map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-          <button className="button secondary" type="submit" disabled={loading}>
-            查询
-          </button>
-          <button
-            className="button secondary"
-            type="button"
-            onClick={resetFilters}
-          >
-            重置
-          </button>
-        </form>
-        <div className="filter-meta">
-          <span>共 {data?.total ?? 0} 个项目</span>
-          <span>保留 12 种业务状态 · 按更新时间倒序</span>
-        </div>
-        {selected.size > 0 && (
-          <div className="selection-bar">
-            <span>
-              已选 <b>{selected.size}</b> 项
-            </span>
-            <button className="activity-text-button" onClick={exportSelected}>
-              导出所选
-            </button>
-            <button
-              className="activity-text-button"
-              onClick={() => setSelected(new Set<string>())}
-            >
-              取消选择
-            </button>
-          </div>
-        )}
-        {error ? (
-          <div className="activity-error" role="alert">
-            <Icon name="info" />
-            <h2>台账暂时无法读取</h2>
-            <p>{error}</p>
-            <button className="button secondary" onClick={load}>
-              重新加载
-            </button>
-          </div>
-        ) : loading && !data ? (
-          <div className="activity-loading" role="status">
-            正在读取项目台账…
-          </div>
-        ) : data?.items?.length ? (
-          <>
-            <div className="activity-table-wrap">
-              <table className="activity-table ledger-table">
-                <thead>
-                  <tr>
-                    <th scope="col">
-                      <input
-                        type="checkbox"
-                        aria-label="选择当前页全部项目"
-                        checked={
-                          data.items.length > 0 &&
-                          selected.size === data.items.length
-                        }
-                        onChange={toggleAll}
-                      />
-                    </th>
-                    <th scope="col">项目名称 / 编号</th>
-                    <th scope="col">活动负责人</th>
-                    <th scope="col">涉及部门</th>
-                    <th scope="col">活动时间 / 地点</th>
-                    <th scope="col">当前状态</th>
-                    <th scope="col">常用操作</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.items.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <input
-                          type="checkbox"
-                          aria-label={`选择${p.name}`}
-                          checked={selected.has(p.id)}
-                          onChange={() => toggle(p.id)}
-                        />
-                      </td>
-                      <td>
-                        <button
-                          className="activity-project-name"
-                          onClick={() => openProject(p.id)}
-                        >
-                          {p.name}
-                        </button>
-                        <small>
-                          {p.code}
-                          {p.description ? ` · ${p.description}` : ""}
-                        </small>
-                      </td>
-                      <td>
-                        <span className="mini-person">
-                          <span className="avatar tiny">
-                            {(p.owner_name || "?").slice(0, 1)}
-                          </span>
-                          {p.owner_name || "—"}
-                        </span>
-                      </td>
-                      <td>{p.department}</td>
-                      <td>
-                        {p.starts_on} 至 {p.ends_on}
-                        <small>{p.location}</small>
-                      </td>
-                      <td>
-                        <Badge status={p.status} />
-                        <small>
-                          {
-                            (
-                              {
-                                draft: "立项草稿",
-                                pending: "待立项审核",
-                                approved: "立项通过",
-                                returned: "立项退回",
-                              } as Record<string, string>
-                            )[p.approval || ""]
-                          }
-                        </small>
-                      </td>
-                      <td>
-                        <div className="table-actions">
-                          <button
-                            className="activity-text-button"
-                            onClick={() => openProject(p.id)}
-                          >
-                            详情
-                          </button>
-                          <button
-                            className="activity-text-button"
-                            onClick={() =>
-                              onNavigate(`/projects/${p.id}?tab=recruit`)
-                            }
-                          >
-                            成员
-                          </button>
-                          <button
-                            className="activity-text-button"
-                            onClick={() => onNavigate(`/hours?project=${p.id}`)}
-                          >
-                            时长
-                          </button>
-                          <button
-                            className="activity-text-button"
-                            onClick={() =>
-                              onNavigate(`/materials?project=${p.id}`)
-                            }
-                          >
-                            材料
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="pagination">
-              <span>
-                第 {(page - 1) * data.page_size + 1}–
-                {Math.min(page * data.page_size, data.total)} 条，共{" "}
-                {data.total} 条
-              </span>
-              <div className="activity-actions">
-                <button
-                  className="button secondary"
-                  disabled={page <= 1 || loading}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  上一页
-                </button>
-                <span className="muted tiny">
-                  {page} / {totalPages}
-                </span>
-                <button
-                  className="button secondary"
-                  disabled={page >= totalPages || loading}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  下一页
-                </button>
-              </div>
-            </div>
-          </>
-        ) : (
-          <div className="activity-empty">
-            <span className="activity-empty-icon">
-              <Icon name="folder" />
-            </span>
-            <h3>
-              {data?.summary?.project_count
-                ? "没有符合条件的项目"
-                : "从第一个志愿服务项目开始"}
-            </h3>
-            <p>
-              {data?.summary?.project_count
-                ? "试试调整筛选条件，或切换到全部项目。"
-                : "新建立项，记录服务安排，开始后续筹备。"}
-            </p>
-            {!data?.summary?.project_count && (
-              <button
-                className="button primary"
-                disabled={!canCreate}
-                onClick={() => setCreating(true)}
-              >
-                <Icon name="plus" />
-                新建项目
-              </button>
-            )}
-          </div>
-        )}
-      </section>
-      <footer className="activity-footer">
-        <span>北京航空航天大学 · 志愿服务项目管理平台</span>
-        <span>{title} · 真实数据</span>
-      </footer>
+
+      {/* Create Project Dialog */}
       {creating && (
-        <Modal
+        <Dialog
+          open={creating}
+          onClose={() => !saving && setCreating(false)}
           title="新建志愿服务项目"
-          locked={saving}
-          onClose={() => setCreating(false)}
+          description="先填写基础信息，项目将以「立项」状态保存。负责人为当前账号。"
+          size="lg"
         >
-          <p className="activity-modal-intro">
-            先填写基础信息，项目将以「立项」状态保存。负责人为当前账号。
-          </p>
-          <form onSubmit={createProject} className="activity-project-form">
-            <div className="activity-form-fields">
+          <form onSubmit={createProject} className="space-y-6">
+            <div className="grid grid-cols-2 gap-4">
               {fields.map((f) => (
-                <label key={f.key} className={f.full ? "full" : ""}>
-                  {f.label}
-                  <span aria-hidden="true"> *</span>
-                  <input
+                <div
+                  key={f.key}
+                  className={f.full ? "col-span-2" : ""}
+                >
+                  <Input
+                    label={`${f.label} *`}
                     name={f.key}
                     required
                     maxLength={f.max}
                     type={f.type || "text"}
                     value={form[f.key]}
-                    min={
-                      f.key === "ends_on"
-                        ? form.starts_on || undefined
-                        : undefined
-                    }
                     disabled={saving}
                     onChange={(e) =>
                       setForm({ ...form, [f.key]: e.target.value })
                     }
                   />
-                </label>
+                </div>
               ))}
-              <label className="full">
-                项目描述（选填）
+              <div className="col-span-2">
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  项目描述（选填）
+                </label>
                 <textarea
                   name="description"
                   maxLength={2000}
@@ -641,33 +776,34 @@ export default function ProjectsPage({
                   onChange={(e) =>
                     setForm({ ...form, description: e.target.value })
                   }
+                  className="w-full px-3 py-2 bg-input border border-input-border rounded-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring disabled:opacity-50 disabled:cursor-not-allowed resize-none"
                 />
-              </label>
+              </div>
             </div>
+
             {formError && (
-              <p className="error" role="alert">
-                {formError}
-              </p>
+              <Alert variant="error">{formError}</Alert>
             )}
-            <div className="activity-modal-actions">
-              <button
-                className="button secondary"
+
+            <div className="flex gap-3 justify-end">
+              <Button
                 type="button"
+                variant="ghost"
                 disabled={saving}
                 onClick={() => setCreating(false)}
               >
                 取消
-              </button>
-              <button
-                className="button primary"
+              </Button>
+              <Button
                 type="submit"
-                disabled={saving}
+                variant="primary"
+                isLoading={saving}
               >
-                {saving ? "正在创建…" : "创建项目"}
-              </button>
+                创建项目
+              </Button>
             </div>
           </form>
-        </Modal>
+        </Dialog>
       )}
     </WorkspaceShell>
   );

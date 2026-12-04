@@ -55,8 +55,10 @@
   justify-content: space-between;
   gap: 25px;
   padding: 30px 34px;
-  background: var(--accent-bg);
-  border: 1px solid var(--border);
+  background: radial-gradient(circle at 84% 20%, #14b8a61a, transparent 42%),
+    linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+  border: 1px solid #334155;
+  color: #f8fafc;
   border-radius: 12px;
   margin-bottom: 24px;
   overflow: hidden;
@@ -67,9 +69,20 @@
   margin-bottom: 8px;
 }
 .activity-hero p {
-  color: var(--text-muted);
+  color: #cbd5e1;
   margin-bottom: 23px;
   max-width: 500px;
+}
+.activity-hero .button.primary {
+  border-color: #14b8a6;
+}
+.activity-hero .button.secondary {
+  background: #ffffff1a;
+  border-color: #ffffff33;
+  color: #fff;
+}
+.activity-hero .button.secondary:hover {
+  background: #ffffff33;
 }
 .activity-hero-art {
   width: 215px;
@@ -77,21 +90,21 @@
   display: grid;
   place-items: center;
   gap: 12px;
-  color: var(--text-subtle);
+  color: #cbd5e1;
   font-size: 11px;
 }
 .activity-art-sheet {
   width: 98px;
   height: 114px;
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: #ffffff1a;
+  border: 1px solid #ffffff33;
   border-radius: 10px;
   padding: 16px;
   transform: rotate(8deg);
-  box-shadow: -15px 9px 0 #dce7fc;
+  box-shadow: -15px 9px 0 #14b8a633;
 }
 .activity-art-sheet .icon {
-  color: var(--blue);
+  color: #2dd4bf;
   width: 32px;
   height: 32px;
   margin-bottom: 8px;
@@ -100,7 +113,7 @@
   display: block;
   height: 5px;
   border-radius: 3px;
-  background: var(--accent-bg);
+  background: #2dd4bf66;
   margin: 5px 0;
 }
 .activity-art-sheet i:last-child {
@@ -115,8 +128,9 @@
 .activity-stat {
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 20px;
+  border-radius: 8px;
+  padding: 24px;
+  box-shadow: 0 1px 3px #0f172a14;
 }
 .activity-stat > div {
   display: flex;
@@ -148,13 +162,16 @@
   color: var(--warning);
 }
 .activity-stat > strong {
-  font-family: Bahnschrift, "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: var(--accent);
   display: block;
   font-size: 30px;
   font-weight: 650;
   line-height: 1.5;
   margin-top: 10px;
   font-variant-numeric: tabular-nums;
+}
+.activity-stat:nth-child(even) > strong {
+  color: var(--warning);
 }
 .activity-stat small {
   font-size: 12px;
