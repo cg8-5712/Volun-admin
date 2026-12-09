@@ -7,6 +7,7 @@ export default function Modal({
   children,
   onClose,
   locked = false,
+  className = "",
 }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -15,7 +16,7 @@ export default function Modal({
   return (
     <dialog
       ref={ref}
-      className="activity-dialog"
+      className={`activity-dialog ${className}`.trim()}
       onCancel={(e) => {
         e.preventDefault();
         if (!locked) onClose();

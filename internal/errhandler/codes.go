@@ -13,6 +13,7 @@ const (
 	HoursNotReady         Code = 300003
 	MemberHasRecords      Code = 300004
 	BasicsUnchanged       Code = 300005
+	InvalidHistoryFile    Code = 300006
 	InvalidArgument       Code = 100001
 	ResourceNotFound      Code = 100002
 	MethodNotAllowed      Code = 100006
@@ -41,6 +42,8 @@ func (code Code) details() (int, string) {
 		return http.StatusConflict, "该成员已有出勤或时长记录，不能删除"
 	case BasicsUnchanged:
 		return http.StatusBadRequest, "项目基础信息未发生变化，请修改后再提交变更申请"
+	case InvalidHistoryFile:
+		return http.StatusBadRequest, "请上传不超过 5 MB 的 XLSX 或 UTF-8 CSV，首行须为原表九列表头，记录数须为 1 至 10000 条"
 	case InvalidArgument:
 		return http.StatusBadRequest, "参数不合法"
 	case ResourceNotFound:

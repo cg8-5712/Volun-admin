@@ -97,28 +97,40 @@ export interface ApiEnvelope<T> {
   errcode?: number;
   message?: string;
 }
+export interface HistoricalActivityList {
+  columns: string[];
+  rows: string[][];
+  total: number;
+  page_size: number;
+}
 export type ApiPath =
   | `/auth/${"me" | "login" | "setup-password" | "logout"}`
   | "/activity/dashboard"
   | "/activity/projects"
   | `/activity/projects?${string}`
   | `/activity/projects/${string}`
+  | `/admin/historical-activities?${string}`
+  | "/admin/historical-activities/import"
   | `/admin/users?${string}`
   | `/admin/users/${string}`;
 export type ApiResult<P extends ApiPath> =
-  P extends `/auth/${"me" | "login" | "setup-password"}`
-    ? AuthSession
-    : P extends "/auth/logout"
-      ? unknown
-      : P extends "/activity/dashboard"
-        ? Dashboard
-        : P extends `/activity/projects?${string}`
-          ? ProjectList
-          : P extends `/admin/users?${string}`
-            ? AdminUserList
-            : P extends `/admin/users/${string}`
-              ? AdminUser
-              : Project;
+  P extends `/admin/historical-activities?${string}`
+    ? HistoricalActivityList
+    : P extends "/admin/historical-activities/import"
+      ? { imported: number }
+      : P extends `/auth/${"me" | "login" | "setup-password"}`
+        ? AuthSession
+        : P extends "/auth/logout"
+          ? unknown
+          : P extends "/activity/dashboard"
+            ? Dashboard
+            : P extends `/activity/projects?${string}`
+              ? ProjectList
+              : P extends `/admin/users?${string}`
+                ? AdminUserList
+                : P extends `/admin/users/${string}`
+                  ? AdminUser
+                  : Project;
 export type Api = <P extends ApiPath>(
   path: P,
   options?: RequestInit,
@@ -146,6 +158,7 @@ export interface ModalProps {
   children: ReactNode;
   onClose: () => void;
   locked?: boolean;
+  className?: string;
 }
 export interface PersonDraft {
   name: string;

@@ -37,7 +37,15 @@ func TestInitializeV0AndUpgradeOnce(t *testing.T) {
 	if err := db.Order("version").Find(&records).Error; err != nil {
 		t.Fatal(err)
 	}
-	if len(records) != 6 || records[0].Version != 0 || records[1].Version != 1 || records[2].Version != 2 || records[3].Version != 3 || records[4].Version != 4 || records[5].Version != 5 {
+	if len(records) != len(All()) {
 		t.Fatalf("unexpected versions: %+v", records)
+	}
+	for index, record := range records {
+		if record.Version != All()[index].Version {
+			t.Fatalf("unexpected versions: %+v", records)
+		}
+	}
+	if !db.Migrator().HasTable(&model.HistoricalActivity{}) {
+		t.Fatal("historical activity ledger table missing")
 	}
 }

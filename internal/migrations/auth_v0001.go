@@ -14,6 +14,7 @@ func All() []migration.Step {
 		{Version: 3, Name: "activity_project_ledger", Up: activityV3},
 		{Version: 4, Name: "project_workflow_and_attendance", Up: workflowV4},
 		{Version: 5, Name: "unique_user_phone", Up: userPhoneV5},
+		{Version: 6, Name: "historical_activity_ledger", Up: historicalActivityV6},
 	}
 }
 

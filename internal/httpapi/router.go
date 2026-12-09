@@ -111,6 +111,8 @@ func NewRouter(db Pinger, log *slog.Logger, authService *auth.Service) *gin.Engi
 	adminRoutes.POST("/users", adminService.CreateUser)
 	adminRoutes.POST("/users/:username/reset-password", adminService.ResetPassword)
 	adminRoutes.POST("/users/import", adminService.ImportUsers)
+	adminRoutes.GET("/historical-activities", adminService.ListHistoricalActivities)
+	adminRoutes.POST("/historical-activities/import", adminService.ImportHistoricalActivities)
 	adminRoutes.PATCH("/users/:username", adminService.UpdateUser)
 	r.GET("/auth/sso/callback", authService.SSOCallback)
 	api.GET("/ping", func(c *gin.Context) {

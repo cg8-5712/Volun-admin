@@ -2,6 +2,7 @@ import { asApiError } from "../lib/api.ts";
 import type { WorkspaceProps, ProjectList, CreateProject } from "../types.ts";
 import React, { useEffect, useRef, useState } from "react";
 import WorkspaceShell from "../components/WorkspaceShell.tsx";
+import HistoricalActivities from "../components/HistoricalActivities.tsx";
 import Icon from "../components/Icon.tsx";
 import { projectStatuses } from "../lib/constants.ts";
 import { exportCSV } from "../lib/drafts.tsx";
@@ -69,6 +70,7 @@ export default function ProjectsPage({
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(() => new Set<string>());
   const [creating, setCreating] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [form, setForm] = useState(initialForm);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState("");
@@ -299,6 +301,11 @@ export default function ProjectsPage({
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
+            {!section && isSuper && (
+              <Button variant="secondary" onClick={() => setShowHistory(true)}>
+                历史活动
+              </Button>
+            )}
             <Button variant="secondary" onClick={exportSelected}>
               <svg
                 className="w-4 h-4"
@@ -332,6 +339,14 @@ export default function ProjectsPage({
             </Button>
           </div>
         </div>
+
+        {!section && isSuper && showHistory && (
+          <HistoricalActivities
+            api={api}
+            onClose={() => setShowHistory(false)}
+            onSessionIssue={onSessionIssue}
+          />
+        )}
 
         {/* Notifications */}
         {parentError && (

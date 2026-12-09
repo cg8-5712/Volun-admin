@@ -541,6 +541,9 @@
   box-shadow: 0 24px 80px #17284733;
   overflow-y: auto;
 }
+.activity-dialog.historical-activities-dialog {
+  width: min(1280px, calc(100% - 32px));
+}
 .activity-dialog::backdrop {
   background: var(--overlay);
 }
