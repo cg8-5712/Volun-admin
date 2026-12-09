@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>志愿服务管理平台 · 设计参考</title>
+  <style>
+    :root {
+      --bg: #f7f7f5; --surface: #fff; --surface-soft: #fbfbfa; --surface-hover: #f4f4f2;
+      --ink: #18181b; --ink-2: #3f3f46; --ink-3: #71717a;
+      --line: #e4e4e7; --line-strong: #d4d4d8;
+      --brand: #0f766e; --brand-soft: #e6f4f1; --brand-line: #b7ded7;
+      --amber: #b45309; --amber-soft: #fef3c7; --amber-line: #f3d38b;
+      --red: #b91c1c; --red-soft: #fee2e2; --red-line: #f2bcbc;
+      --green: #166534; --green-soft: #dcfce7; --green-line: #b7e6c6;
+      --blue: #1d4ed8; --blue-soft: #dbeafe;
+      --sidebar: 240px; --radius: 10px; --radius-sm: 7px;
+      --shadow: 0 1px 2px rgb(24 24 27 / 4%);
+      --font: "Inter","Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+      --mono: "JetBrains Mono","SFMono-Regular",Consolas,monospace;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin:0; color:var(--ink); background:var(--bg); font-family:var(--font); font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    button,input,select,textarea { font:inherit; }
+    button,a { -webkit-tap-highlight-color:transparent; }
+    button { cursor:pointer; }
+    a { color:inherit; text-decoration:none; }
+    [hidden] { display:none !important; }
+    svg { display:block; flex:0 0 auto; }
+    :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+    .app { min-height:100vh; }
+    .sidebar { position:fixed; inset:0 auto 0 0; z-index:30; display:flex; flex-direction:column; width:var(--sidebar); padding:20px 14px 16px; background:var(--surface); border-right:1px solid var(--line); }
+    .brand { display:flex; align-items:center; gap:10px; padding:0 8px 22px; }
+    .brand-mark { display:grid; place-items:center; width:32px; height:32px; color:var(--brand); background:var(--brand-soft); border:1px solid var(--brand-line); border-radius:9px; }
+    .brand-mark svg { width:18px; height:18px; }
+    .brand-copy { display:grid; line-height:1.25; }
+    .brand-copy strong { font-size:14px; letter-spacing:.01em; }
+    .brand-copy small { color:var(--ink-3); font-size:11px; letter-spacing:.04em; }
+    .nav { display:grid; gap:2px; }
+    .nav-group { display:grid; gap:2px; margin-top:16px; }
+    .nav-group:first-child { margin-top:0; }
+    .nav-label { padding:0 10px 7px; color:var(--ink-3); font-size:11px; font-weight:600; letter-spacing:.08em; }
+    .nav-item { display:flex; align-items:center; gap:10px; flex-wrap:nowrap; white-space:nowrap; font-size:13px; min-height:38px; padding:0 10px; color:var(--ink-2); border:1px solid transparent; border-radius:var(--radius-sm); transition:background .15s ease,color .15s ease; }
+    .nav-item svg { width:17px; height:17px; color:#8b8b93; }
+    .nav-item:hover { background:var(--surface-hover); color:var(--ink); }
+    .nav-item.active { color:var(--brand); background:var(--brand-soft); border-color:var(--brand-line); font-weight:600; }
+    
+    .nav-item.active svg { color:var(--brand); }
+    .nav-count { margin-left:auto; min-width:20px; padding:0 6px; color:var(--brand); background:#fff; border:1px solid var(--brand-line); border-radius:999px; font-family:var(--mono); font-size:11px; line-height:18px; text-align:center; }
+    .sidebar-foot { margin-top:auto; padding-top:14px; border-top:1px solid var(--line); }
+    .user-row { display:flex; align-items:center; gap:10px; width:100%; padding:8px; text-align:left; background:transparent; border:0; border-radius:var(--radius-sm); }
+    .user-row:hover { background:var(--surface-hover); }
+    .avatar { display:grid; place-items:center; flex:0 0 auto; width:32px; height:32px; color:#fff; background:var(--brand); border-radius:50%; font-size:12px; font-weight:700; }
+    .user-meta { display:grid; min-width:0; line-height:1.35; }
+    .user-meta strong { overflow:hidden; font-size:13px; text-overflow:ellipsis; white-space:nowrap; }
+    .user-meta small { color:var(--ink-3); font-size:11px; }
+    .logout-icon { margin-left:auto; color:var(--ink-3); }
+    .main { min-height:100vh; margin-left:var(--sidebar); }
+    .topbar { position:sticky; top:0; z-index:20; display:flex; align-items:center; justify-content:space-between; height:56px; padding:0 32px; background:rgb(247 247 245 / 88%); border-bottom:1px solid var(--line); backdrop-filter:blur(10px); }
+    .crumb { display:flex; align-items:center; gap:8px; min-width:0; color:var(--ink-3); font-size:12px; }
+    .crumb strong { overflow:hidden; color:var(--ink); font-size:13px; font-weight:600; text-overflow:ellipsis; white-space:nowrap; }
+    .crumb-sep { color:#b4b4bb; }
+    .top-actions { display:flex; align-items:center; gap:12px; }
+    .today { color:var(--ink-3); font-size:12px; }
+    .icon-btn { display:inline-grid; place-items:center; width:34px; height:34px; color:var(--ink-2); background:var(--surface); border:1px solid var(--line); border-radius:8px; }
+    .icon-btn:hover { background:var(--surface-hover); color:var(--ink); }
+    .icon-btn svg { width:17px; height:17px; }
+    .mobile-menu { display:none; }
+    .content { width:min(100%,1440px); margin:0 auto; padding:28px 24px 56px; }
+    .page { display:none; }
+    .page.active { display:block; animation:enter .18s ease-out; }
+    @keyframes enter { from { opacity:0; transform:translateY(3px); } to { opacity:1; transform:none; } }
+    .page-head { display:flex; align-items:flex-start; justify-content:space-between; gap:24px; margin-bottom:22px; }
+    .page-head h1 { margin:0; font-size:24px; line-height:1.25; letter-spacing:-.025em; font-weight:650; }
+    .page-head p { margin:6px 0 0; color:var(--ink-3); font-size:13px; }
+    .head-actions { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:0 12px; color:var(--ink-2); background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; font-size:13px; font-weight:500; line-height:1; transition:background .15s ease,border-color .15s ease,color .15s ease,box-shadow .15s ease; }
+    .btn:hover { border-color:#b9b9c0; background:var(--surface-hover); }
+    .btn svg { width:15px; height:15px; }
+    .btn .btn-plus { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+    .btn-primary { color:#fff; background:var(--brand); border-color:var(--brand); }
+    .btn-primary:hover { background:#115e59; border-color:#115e59; }
+    .btn-ghost { padding-inline:8px; background:transparent; border-color:transparent; }
+    .btn-ghost:hover { background:var(--surface-hover); border-color:transparent; }
+    .btn-sm { min-height:30px; padding:0 9px; font-size:12px; border-radius:7px; }
+    .metric-row { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:18px; }
+    .metric { position:relative; min-width:0; padding:18px 20px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); transition:background .16s ease, border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+    .metric:hover { border-color:var(--brand-line); box-shadow:0 8px 20px rgb(15 118 110 / 9%); transform:translateY(-2px); }
+    .metric:hover { background:#fbfdfc; }
+    .metric:hover .metric-label svg { color:var(--brand); }
+    .metric:hover .metric-value { color:var(--brand); }
+    .metric-label { display:flex; align-items:center; justify-content:space-between; gap:12px; color:var(--ink-3); font-size:12px; }
+    .metric-label svg { width:15px; height:15px; color:var(--ink-3); transition:color .16s ease; }
+    .metric-value { display:flex; align-items:baseline; gap:6px; margin-top:8px; color:var(--ink); font-family:var(--mono); font-size:27px; font-weight:600; line-height:1; letter-spacing:-.045em; }
+    .metric-value small { color:var(--ink-3); font-family:var(--font); font-size:12px; font-weight:400; letter-spacing:0; }
+    .metric-note { margin-top:9px; color:var(--ink-3); font-size:11px; }
+    .metric-note strong { color:var(--ink-2); font-weight:500; }
+    .metric-alert { color:var(--amber); }
+    .grid-main { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(300px,.85fr); gap:18px; align-items:start; }
+    .stack { display:grid; gap:18px; min-width:0; }
+    .panel { min-width:0; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden; }
+    .panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:50px; padding:0 18px; border-bottom:1px solid var(--line); }
+    .panel-title { display:flex; align-items:center; gap:8px; margin:0; font-size:14px; font-weight:600; letter-spacing:-.01em; }
+    .panel-title svg { width:16px; height:16px; color:var(--ink-3); }
+    .panel-action { display:flex; align-items:center; gap:8px; }
+    .text-link { display:inline-flex; align-items:center; gap:4px; color:var(--brand); font-size:12px; font-weight:500; }
+    .text-link:hover { text-decoration:underline; text-underline-offset:3px; }
+    .text-link svg { width:13px; height:13px; }
+    .panel-body { padding:16px 18px; }
+    .task-list { display:grid; }
+    .task { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:11px; align-items:start; padding:14px 18px; border-top:1px solid var(--line); transition:background .15s ease; }
+    .task:first-child { border-top:0; }
+    .task:hover { background:var(--surface-soft); }
+    .task-check { display:grid; place-items:center; width:18px; height:18px; margin-top:1px; color:transparent; background:var(--surface); border:1px solid var(--line-strong); border-radius:5px; }
+    .task-check svg { width:11px; height:11px; }
+    .task-check:hover { color:var(--brand); border-color:var(--brand); }
+    .task-main { min-width:0; }
+    .task-title { display:flex; flex-wrap:wrap; align-items:center; gap:7px; font-size:13px; font-weight:550; }
+    .task-meta { margin-top:4px; color:var(--ink-3); font-size:11px; }
+    .task-side { display:flex; align-items:center; gap:7px; }
+    .task-go { display:grid; place-items:center; width:26px; height:26px; color:var(--ink-3); background:transparent; border:0; border-radius:6px; }
+    .task-go:hover { color:var(--brand); background:var(--brand-soft); }
+    .task-go svg { width:14px; height:14px; }
+    .chip { display:inline-flex; align-items:center; gap:5px; height:22px; padding:0 8px; border:1px solid transparent; border-radius:999px; font-size:11px; font-weight:500; line-height:1; white-space:nowrap; }
+    .chip svg { width:11px; height:11px; }
+    .chip-neutral { color:#52525b; background:#f4f4f5; border-color:#e4e4e7; }
+    .chip-brand { color:var(--brand); background:var(--brand-soft); border-color:var(--brand-line); }
+    .chip-amber { color:var(--amber); background:var(--amber-soft); border-color:var(--amber-line); }
+    .chip-red { color:var(--red); background:var(--red-soft); border-color:var(--red-line); }
+    .chip-green { color:var(--green); background:var(--green-soft); border-color:var(--green-line); }
+    .chip-blue { color:var(--blue); background:var(--blue-soft); border-color:#bfdbfe; }
+    .table-wrap { overflow-x:auto; }
+    table { width:100%; border-collapse:collapse; text-align:left; }
+    th { height:38px; padding:0 14px; color:var(--ink-3); background:var(--surface-soft); border-bottom:1px solid var(--line); font-size:11px; font-weight:600; letter-spacing:.03em; white-space:nowrap; }
+    td { height:52px; padding:9px 14px; border-bottom:1px solid var(--line); font-size:12.5px; vertical-align:middle; }
+    tbody tr:last-child td { border-bottom:0; }
+    tbody tr:hover td { background:#fcfcfb; }
+    .cell-title { display:grid; gap:2px; min-width:180px; }
+    .cell-title strong { overflow:hidden; font-size:13px; font-weight:550; text-overflow:ellipsis; white-space:nowrap; }
+    .cell-title small { color:var(--ink-3); font-family:var(--mono); font-size:10.5px; }
+    .cell-muted { color:var(--ink-3); white-space:nowrap; }
+    .cell-num { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+    .cell-actions { display:flex; justify-content:flex-end; gap:4px; }
+    .row-link { padding:0; color:var(--ink); background:none; border:0; font-weight:550; text-align:left; }
+    .row-link:hover { color:var(--brand); text-decoration:underline; text-underline-offset:3px; }
+    .toolbar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:12px 14px; border-bottom:1px solid var(--line); }
+    .search { display:flex; align-items:center; gap:7px; width:min(100%,280px); height:34px; padding:0 10px; color:var(--ink-3); background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; }
+    .search:focus-within { border-color:var(--brand); box-shadow:0 0 0 3px rgb(15 118 110 / 10%); }
+    .search svg { width:15px; height:15px; }
+    .search input { width:100%; min-width:0; padding:0; color:var(--ink); background:transparent; border:0; outline:0; font-size:12.5px; }
+    .search input::placeholder { color:#a1a1aa; }
+    .field-select { height:34px; padding:0 28px 0 10px; color:var(--ink-2); background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; font-size:12.5px; }
+    .field-select:focus { border-color:var(--brand); outline:0; box-shadow:0 0 0 3px rgb(15 118 110 / 10%); }
+    .segmented { display:flex; padding:3px; background:#f4f4f5; border-radius:8px; }
+    .segmented button { height:27px; padding:0 9px; color:var(--ink-3); background:transparent; border:0; border-radius:6px; font-size:11.5px; }
+    .segmented button:hover { color:var(--ink); }
+    .segmented button.active { color:var(--ink); background:var(--surface); box-shadow:0 1px 2px rgb(0 0 0 / 6%); font-weight:550; }
+    .toolbar-right { display:flex; align-items:center; gap:8px; margin-left:auto; }
+    .progress-line { height:4px; overflow:hidden; background:#f0f0ee; border-radius:999px; }
+    .progress-line > span { display:block; height:100%; background:var(--brand); border-radius:inherit; }
+    .phase-list { display:grid; gap:14px; }
+    .phase { display:grid; grid-template-columns:1fr auto; gap:7px 12px; align-items:center; }
+    .phase-label { color:var(--ink-2); font-size:12px; }
+    .phase-count { color:var(--ink-3); font-family:var(--mono); font-size:11px; }
+    .phase .progress-line { grid-column:1 / -1; }
+    .list { display:grid; }
+    .list-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:13px 18px; border-top:1px solid var(--line); }
+    .list-row:first-child { border-top:0; }
+    .list-row:hover { background:var(--surface-soft); }
+    .list-title { font-size:12.5px; font-weight:550; }
+    .list-meta { margin-top:3px; color:var(--ink-3); font-size:11px; }
+    .progress-ring { display:grid; place-items:center; width:40px; height:40px; flex:0 0 auto; border-radius:50%; font-family:var(--mono); font-size:11px; font-weight:600; }
+    .details { display:grid; grid-template-columns:170px minmax(0,1fr); gap:0 20px; margin:0; }
+    .details dt { padding:10px 0; color:var(--ink-3); font-size:12px; border-top:1px solid var(--line); }
+    .details dd { min-width:0; } .details dd { margin:0; padding:10px 0; font-size:12.5px; border-top:1px solid var(--line); }
+    .details dt:first-of-type,.details dd:first-of-type { border-top:0; }
+    .project-hero { display:flex; align-items:flex-start; gap:14px; padding:18px; }
+    .project-icon { display:grid; place-items:center; width:40px; height:40px; color:var(--brand); background:var(--brand-soft); border:1px solid var(--brand-line); border-radius:10px; }
+    .project-icon svg { width:20px; height:20px; }
+    .project-title { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    .project-title h2 { margin:0; font-size:17px; letter-spacing:-.015em; }
+    .project-sub { margin-top:5px; color:#7a7a83; font-size:12px; }
+    #page-recruit-plaza .project-sub { color:#52525b; }
+    .hero-actions { display:flex; gap:8px; margin-left:auto; }
+    .tabs { display:flex; gap:2px; padding:0 14px; border-bottom:1px solid var(--line); overflow-x:auto; }
+    .tabs button { position:relative; height:44px; padding:0 10px; color:var(--ink-3); background:transparent; border:0; font-size:12.5px; white-space:nowrap; }
+    .tabs button:hover { color:var(--ink); }
+    .tabs button.active { color:var(--ink); font-weight:600; }
+    .tabs button.active::after { position:absolute; right:9px; bottom:-1px; left:9px; height:2px; content:""; background:var(--brand); }
+    .tab-body { padding:18px; }
+    .two-col { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:18px; align-items:start; }
+    .section-title { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; }
+    .section-title h3 { margin:0; font-size:13px; font-weight:600; }
+    .section-title span { color:var(--ink-3); font-size:11px; }
+    .empty { display:grid; justify-items:center; padding:48px 20px; text-align:center; }
+    .empty-icon { display:grid; place-items:center; width:38px; height:38px; margin-bottom:12px; color:var(--ink-3); background:#f4f4f5; border-radius:50%; }
+    .empty-icon svg { width:18px; height:18px; }
+    .empty h3 { margin:0 0 5px; font-size:13px; }
+    .empty p { max-width:290px; margin:0; color:var(--ink-3); font-size:12px; }
+    .steps { display:grid; gap:0; }
+    .step { position:relative; display:grid; grid-template-columns:24px minmax(0,1fr) auto; gap:11px; align-items:start; padding:12px 0; }
+    .step:first-child { padding-top:0; }
+    .step:not(:last-child)::before { position:absolute; top:34px; bottom:-2px; left:11px; width:1px; content:""; background:var(--line); }
+    .step-dot { display:grid; place-items:center; z-index:1; width:23px; height:23px; color:var(--ink-3); background:var(--surface); border:1px solid var(--line-strong); border-radius:50%; }
+    .step-dot svg { width:12px; height:12px; }
+    .step.done .step-dot { color:var(--brand); background:var(--brand-soft); border-color:var(--brand-line); }
+    .step.current .step-dot { color:#fff; background:var(--brand); border-color:var(--brand); }
+    .step-title { padding-top:1px; font-size:12.5px; font-weight:550; }
+    .step-meta { margin-top:2px; color:var(--ink-3); font-size:11px; }
+    .step-state { color:var(--ink-3); font-size:11px; }
+    .step.current .step-state { color:var(--brand); font-weight:500; }
+    .attention { display:flex; gap:12px; align-items:flex-start; padding:14px 16px; background:var(--amber-soft); border-bottom:1px solid var(--amber-line); }
+    .attention svg { width:17px; height:17px; margin-top:1px; color:var(--amber); }
+    .attention strong { display:block; font-size:12.5px; }
+    .attention p { margin:3px 0 0; color:#854d0e; font-size:11.5px; }
+    .file-row { display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:10px; align-items:center; padding:11px 0; border-top:1px solid var(--line); }
+    .file-row:first-child { border-top:0; }
+    .file-icon { display:grid; place-items:center; width:28px; height:28px; color:var(--ink-3); background:#f4f4f5; border-radius:6px; }
+    .file-icon svg { width:14px; height:14px; }
+    .file-name { font-size:12px; font-weight:500; }
+    .file-meta { margin-top:2px; color:var(--ink-3); font-size:10.5px; }
+    .modal-backdrop { position:fixed; inset:0; z-index:50; display:grid; place-items:center; padding:20px; background:rgb(24 24 27 / 42%); backdrop-filter:blur(3px); }
+    .modal { width:min(100%,520px); max-height:90vh; overflow-y:auto; background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:0 20px 50px rgb(0 0 0 / 16%); animation:enter .16s ease-out; }
+    .modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; padding:18px 20px 14px; }
+    .modal-head h2 { margin:0; font-size:16px; letter-spacing:-.01em; }
+    .modal-head p { margin:4px 0 0; color:var(--ink-3); font-size:12px; }
+    .modal-body { padding:0 20px 18px; }
+    .modal-foot { display:flex; justify-content:flex-end; gap:8px; padding:14px 20px; background:var(--surface-soft); border-top:1px solid var(--line); }
+    .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:13px; }
+    .field { display:grid; gap:5px; }
+    .field.full { grid-column:1 / -1; }
+    .field label { color:var(--ink-2); font-size:12px; font-weight:500; }
+    .field input,.field select,.field textarea { width:100%; min-height:36px; padding:7px 10px; color:var(--ink); background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; font-size:12.5px; }
+    .field textarea { min-height:72px; resize:vertical; }
+    .field input:focus,.field select:focus,.field textarea:focus { border-color:var(--brand); outline:0; box-shadow:0 0 0 3px rgb(15 118 110 / 10%); }
+    .toast { position:fixed; right:22px; bottom:22px; z-index:60; display:flex; align-items:center; gap:9px; padding:10px 13px; color:#fff; background:var(--ink); border-radius:9px; box-shadow:0 10px 28px rgb(0 0 0 / 16%); font-size:12px; animation:enter .18s ease-out; }
+    .toast svg { width:15px; height:15px; color:#5eead4; }
+    .mono { font-family:var(--mono); font-variant-numeric:tabular-nums; }
+    .muted { color:var(--ink-3); }
+    .mobile-overlay { display:none; }
+    @media (max-width:1080px) {
+      .grid-main { grid-template-columns:1fr; }
+      .two-col { grid-template-columns:1fr; }
+      .metric-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+      
+      
+    }
+    @media (max-width:760px) {
+      .sidebar { width:min(84vw,280px); transform:translateX(-102%); transition:transform .2s ease; }
+      .sidebar.open { transform:none; }
+      .main { margin-left:0; }
+      .topbar { height:52px; padding:0 16px; }
+      .mobile-menu { display:inline-grid; }
+      .crumb { margin-right:auto; margin-left:8px; }
+      .today,.top-actions .icon-btn:not(.help) { display:none; }
+      .content { padding:20px 16px 40px; }
+      .page-head { align-items:stretch; flex-direction:column; gap:14px; margin-bottom:18px; }
+      .page-head h1 { font-size:21px; }
+      .head-actions { flex-wrap:wrap; }
+      .head-actions .btn-primary { flex:1; }
+      .metric { padding:14px; }
+      .metric-value { font-size:23px; }
+      .metric-note { font-size:10px; }
+      .grid-main,.stack { gap:14px; }
+      .panel-head { padding:0 14px; }
+      .panel-body { padding:14px; }
+      .toolbar { padding:10px 12px; }
+      .toolbar .search { width:100%; }
+      .toolbar-right { width:100%; margin-left:0; justify-content:flex-end; }
+      .task { padding:13px 14px; }
+      .task-side .chip { display:none; }
+      .hero-actions { margin-left:0; }
+      .project-hero { flex-wrap:wrap; }
+      .tab-body { padding:14px; }
+      .details { grid-template-columns:110px minmax(0,1fr); }
+      .modal { max-height:94vh; }
+      .form-grid { grid-template-columns:1fr; }
+      .mobile-overlay { position:fixed; inset:0; z-index:25; display:block; background:rgb(24 24 27 / 38%); }
+      th,td { padding-inline:12px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.4 5.4 0 0 0-7.6 0L12 5.8l-1.2-1.2a5.4 5.4 0 0 0-7.6 7.6L12 21l8.8-8.8a5.4 5.4 0 0 0 0-7.6Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21v-7h6v7"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3"/><path d="M16 5a3 3 0 0 1 0 6"/><path d="M18 14a5 5 0 0 1 3 4.6V21"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></symbol>
+    <symbol id="    <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6L16 8Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2.5A5.5 5.5 0 0 1 10.5 13h3a5.5 5.5 0 0 1 5.5 5.5V21"/></symbol>
+i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 18h.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+    <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <a class="brand" href="#dashboard" aria-label="志愿服务管理平台">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#i-heart"/></svg></span>
+        <span class="brand-copy"><strong>志愿服务</strong><small>管理平台</small></span>
+      </a>
+      <nav class="nav" aria-label="页面导航">
+        <div class="nav-group">
+          <div class="nav-label">工作空间</div>
+          <a class="nav-item active" href="#dashboard" data-page="dashboard"><svg aria-hidden="true"><use href="#i-home"/></svg><span>工作台</span></a>
+          <a class="nav-item" href="#projects" data-page="projects"><svg aria-hidden="true"><use href="#i-folder"/></svg><span>项目台账</span></a>
+          <a class="nav-item" href="#approvals" data-page="approvals"><svg aria-hidden="true"><use href="#i-shield"/></svg>项目审批<span class="nav-count">4</span></a>
+          <a class="nav-item" href="#hours" data-page="hours"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>时长管理</span></a>
+          <a class="nav-item" href="#materials" data-page="materials"><svg aria-hidden="true"><use href="#i-file"/></svg><span>项目材料</span></a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">系统</div>
+          <a class="nav-item" href="#members" data-page="members"><svg aria-hidden="true"><use href="#i-users"/></svg><span>成员管理</span></a>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">个人空间</div>
+          <a class="nav-item" href="#recruit-plaza" data-page="recruit-plaza"><svg aria-hidden="true"><use href="#i-compass"/></svg><span>活动招募</span></a>
+          <a class="nav-item" href="#my-services" data-page="my-services"><svg aria-hidden="true"><use href="#i-clock"/></svg><span>我的服务</span></a>
+          <a class="nav-item" href="#profile" data-page="profile"><svg aria-hidden="true"><use href="#i-user"/></svg><span>个人信息</span></a>
+        </div>
+      </nav>
+      <div class="sidebar-foot">
+        <button class="user-row" type="button" data-toast="账号设置暂未接入参考稿">
+          <span class="avatar">董</span>
+          <span class="user-meta"><strong>董致澄</strong><small>数据管理员</small></span>
+          <svg class="logout-icon" width="15" height="15" aria-hidden="true"><use href="#i-more"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" type="button" aria-label="展开导航" aria-expanded="false" id="menuBtn"><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <div class="crumb"><span>工作空间</span><span class="crumb-sep">/</span><strong id="crumb">工作台</strong></div>
+        <div class="top-actions">
+          <span class="today">12月10日 周四</span>
+          <button class="icon-btn" type="button" aria-label="退出登录" data-toast="参考稿不执行退出"><svg aria-hidden="true"><use href="#i-logout"/></svg></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="page active" id="page-dashboard" aria-labelledby="dashboard-title">
+          <div class="page-head">
+            <div><h1 id="dashboard-title">工作台</h1><p>2025年12月10日 · 数据组</p></div>
+            <div class="head-actions"><button class="btn" type="button" data-toast="导出与现有接口一致"><svg aria-hidden="true"><use href="#i-download"/></svg>导出</button><button class="btn btn-primary" type="button" data-open-project><svg class="btn-plus" aria-hidden="true"><use href="#i-plus"/></svg>新建项目</button></div>
+          </div>
+
+          <div class="metric-row" aria-label="项目统计">
+            <button class="metric" type="button" data-page="projects"><span class="metric-label"><svg aria-hidden="true"><use href="#i-folder"/></svg>管理项目</span><span class="metric-value">36<small>项</small></span><span class="metric-note"><strong>12</strong> 项进行中</span></button>
+            <button class="metric" type="button" data-page="approvals"><span class="metric-label"><svg aria-hidden="true"><use href="#i-alert"/></svg>待我处理</span><span class="metric-value metric-alert">7<small>项</small></span><span class="metric-note">4 项审批 · 3 项时长</span></button>
+            <button class="metric" type="button" data-page="hours"><span class="metric-label"><svg aria-hidden="true"><use href="#i-clock"/></svg>本月时长</span><span class="metric-value">428<small>小时</small></span><span class="metric-note"><strong>21</strong> 个项目已归档</span></button>
+            <button class="metric" type="button" data-page="members"><span class="metric-label"><svg aria-hidden="true"><use href="#i-users"/></svg>服务成员</span><span class="metric-value">184<small>人</small></span><span class="metric-note"><strong>32</strong> 人本月新增</span></button>
+          </div>
+
+          <div class="grid-main">
+            <div class="stack">
+              <section class="panel" aria-labelledby="todo-title">
+                <div class="panel-head"><h2 class="panel-title" id="todo-title"><svg aria-hidden="true"><use href="#i-check"/></svg>待处理 <span class="mono muted" style="font-size:11px">7</span></h2><a class="text-link" href="#approvals" data-page="approvals">全部<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+                <div class="task-list">
+                  <article class="task"><button class="task-check" type="button" aria-label="标记完成" data-toast="已标记处理"><svg aria-hidden="true"><use href="#i-check"/></svg></button><div class="task-main"><div class="task-title">暖冬图书馆志愿活动 · 立项审批 <span class="chip chip-amber">待审批</span></div><div class="task-meta">外国语学院 · 刘思远 · 2 小时前</div></div><div class="task-side"><button class="task-go" type="button" aria-label="打开审批" data-page="approvals"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div></article>
+                  <article class="task"><button class="task-check" type="button" aria-label="标记完成" data-toast="已标记处理"><svg aria-hidden="true"><use href="#i-check"/></svg></button><div class="task-main"><div class="task-title">社区助老服务 · 时长复核 <span class="chip chip-brand">3 人待复核</span></div><div class="task-meta">校团委 · 陈嘉禾 · 12月8日</div></div><div class="task-side"><button class="task-go" type="button" aria-label="打开时长管理" data-page="hours"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div></article>
+                  <article class="task"><button class="task-check" type="button" aria-label="标记完成" data-toast="已标记处理"><svg aria-hidden="true"><use href="#i-check"/></svg></button><div class="task-main"><div class="task-title">校园导览志愿讲解 · 成员名单待确认 <span class="chip chip-neutral">招募中</span></div><div class="task-meta">校团委 · 王清源 · 截止 12月12日</div></div><div class="task-side"><button class="task-go" type="button" aria-label="查看项目" data-project-detail><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div></article>
+                  <article class="task"><button class="task-check" type="button" aria-label="标记完成" data-toast="已标记处理"><svg aria-hidden="true"><use href="#i-check"/></svg></button><div class="task-main"><div class="task-title">运动会补给站 · 附件1待生成 <span class="chip chip-blue">材料</span></div><div class="task-meta">体育部 · 林知夏 · 12月14日</div></div><div class="task-side"><button class="task-go" type="button" aria-label="打开材料" data-page="materials"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div></article>
+                </div>
+              </section>
+
+              <section class="panel" aria-labelledby="recent-title">
+                <div class="panel-head"><h2 class="panel-title" id="recent-title"><svg aria-hidden="true"><use href="#i-folder"/></svg>近期项目</h2><a class="text-link" href="#projects" data-page="projects">项目台账<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+                <div class="table-wrap">
+                  <table>
+                    <thead><tr><th>项目</th><th>状态</th><th>活动日期</th><th>负责人</th><th aria-label="操作"></th></tr></thead>
+                    <tbody>
+                      <tr><td><button class="row-link" type="button" data-project-detail>暖冬图书馆志愿活动</button></td><td><span class="chip chip-amber">待审批</span></td><td class="cell-muted">12月15日</td><td>刘思远</td><td><div class="cell-actions"><button class="task-go" type="button" aria-label="查看详情" data-project-detail><svg aria-hidden="true"><use href="#i-chevron"/></svg></button></div></td></tr>
+                      <tr><td><button class="row-link" type="button" data-project-detail>社区助老服务</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-038</div></td><td><span class="chip chip-brand">时长复核</span></td><td class="cell-muted">12月8日</td><td>陈嘉禾</td><td><div class="cell-actions"><button class="task-go" type="button" aria-label="查看详情" data-project-detail><svg aria-hidden="true"><use href="#i-chevron"/></svg></button></div></td></tr>
+                      <tr><td><button class="row-link" type="button" data-project-detail>校园导览志愿讲解</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-036</div></td><td><span class="chip chip-green">进行中</span></td><td class="cell-muted">12月12日</td><td>王清源</td><td><div class="cell-actions"><button class="task-go" type="button" aria-label="查看详情" data-project-detail><svg aria-hidden="true"><use href="#i-chevron"/></svg></button></div></td></tr>
+                      <tr><td><button class="row-link" type="button" data-project-detail>运动会补给站</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-033</div></td><td><span class="chip chip-neutral">筹备中</span></td><td class="cell-muted">12月14日</td><td>林知夏</td><td><div class="cell-actions"><button class="task-go" type="button" aria-label="查看详情" data-project-detail><svg aria-hidden="true"><use href="#i-chevron"/></svg></button></div></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </div>
+
+            <div class="stack">
+              <section class="panel" aria-labelledby="approval-title">
+                <div class="panel-head"><h2 class="panel-title" id="approval-title">审批队列</h2><a class="text-link" href="#approvals" data-page="approvals">4 项<svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+                <div class="list">
+                  <div class="list-row"><div><div class="list-title">暖冬图书馆志愿活动</div><div class="list-meta">立项 · 2 小时前</div></div><span class="chip chip-amber">立项</span></div>
+                  <div class="list-row"><div><div class="list-title">运动会补给站</div><div class="list-meta">变更 · 昨天</div></div><span class="chip chip-blue">变更</span></div>
+                  <div class="list-row"><div><div class="list-title">校园导览志愿讲解</div><div class="list-meta">变更 · 12月8日</div></div><span class="chip chip-blue">变更</span></div>
+                </div>
+              </section>
+              <section class="panel">
+                <div class="panel-head"><h2 class="panel-title">时长概览</h2><button class="btn btn-ghost btn-sm" type="button" data-page="hours">明细<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
+                <div class="panel-body" style="display:flex;align-items:center;gap:18px">
+                  <div class="progress-ring" style="background:conic-gradient(var(--brand) 0 78%, #efefed 78% 100%)"><span style="display:grid;place-items:center;width:30px;height:30px;background:var(--surface);border-radius:50%">78%</span></div>
+                  <div><div style="font-family:var(--mono);font-size:22px;font-weight:600">428 <span style="font-family:var(--font);font-size:11px;font-weight:400;color:var(--ink-3)">/ 548 小时</span></div><div class="muted" style="font-size:11px;margin-top:2px">已认定 / 本月申报</div></div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </section>        <section class="page" id="page-projects" aria-labelledby="projects-title">
+          <div class="page-head">
+            <div><h1 id="projects-title">项目台账</h1></div>
+            <div class="head-actions"><button class="btn" type="button" data-toast="已导出当前筛选结果"><svg aria-hidden="true"><use href="#i-download"/></svg>导出</button><button class="btn btn-primary" type="button" data-open-project><svg class="btn-plus" aria-hidden="true"><use href="#i-plus"/></svg>新建项目</button></div>
+          </div>
+          <section class="panel">
+            <div class="toolbar">
+              <label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索项目名称或编号" id="projectSearch" aria-label="搜索项目"></label>
+              <select class="field-select" aria-label="状态筛选"><option>全部状态</option><option>筹备中</option><option>招募中</option><option>进行中</option><option>待审批</option><option>已归档</option></select>
+              <select class="field-select" aria-label="部门筛选"><option>全部部门</option><option>校团委</option><option>计算机学院</option><option>外国语学院</option></select>
+              <div class="toolbar-right"><div class="segmented" aria-label="视图"><button class="active" type="button" data-view="all">全部</button><button type="button" data-view="mine">我负责</button><button type="button" data-view="pending">待处理</button></div></div>
+            </div>
+            <div class="table-wrap">
+              <table id="projectTable">
+                <thead><tr><th>项目</th><th>状态</th><th>部门</th><th>活动日期</th><th>负责人</th><th>成员</th><th style="text-align:right">操作</th></tr></thead>
+                <tbody>
+                  <tr><td><button class="row-link" type="button" data-project-detail>暖冬图书馆志愿活动</button></td><td><span class="chip chip-amber">待审批</span></td><td class="cell-muted">外国语学院</td><td class="cell-muted">12月15日</td><td>刘思远</td><td class="cell-num">—</td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-project-detail>详情</button></div></td></tr>
+                  <tr><td><button class="row-link" type="button" data-project-detail>社区助老服务</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-038</div></td><td><span class="chip chip-brand">时长复核</span></td><td class="cell-muted">校团委</td><td class="cell-muted">12月8日</td><td>陈嘉禾</td><td class="cell-num">24</td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-page="hours">时长</button><button class="btn btn-sm btn-ghost" type="button" data-project-detail>详情</button></div></td></tr>
+                  <tr><td><button class="row-link" type="button" data-project-detail>校园导览志愿讲解</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-036</div></td><td><span class="chip chip-green">进行中</span></td><td class="cell-muted">校团委</td><td class="cell-muted">12月12日</td><td>王清源</td><td class="cell-num">18</td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-project-detail>详情</button></div></td></tr>
+                  <tr><td><button class="row-link" type="button" data-project-detail>运动会补给站</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-033</div></td><td><span class="chip chip-neutral">筹备中</span></td><td class="cell-muted">体育部</td><td class="cell-muted">12月14日</td><td>林知夏</td><td class="cell-num">32</td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-page="materials">材料</button><button class="btn btn-sm btn-ghost" type="button" data-project-detail>详情</button></div></td></tr>
+                  <tr><td><button class="row-link" type="button" data-project-detail>社区儿童课业辅导</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-029</div></td><td><span class="chip chip-green">已归档</span></td><td class="cell-muted">计算机学院</td><td class="cell-muted">11月28日</td><td>周明远</td><td class="cell-num">16</td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-page="hours">时长</button><button class="btn btn-sm btn-ghost" type="button" data-project-detail>详情</button></div></td></tr>
+                  <tr><td><button class="row-link" type="button" data-project-detail>校园环保清洁行动</button><div class="muted mono" style="font-size:10.5px;margin-top:2px">2025-025</div></td><td><span class="chip chip-red">已驳回</span></td><td class="cell-muted">校团委</td><td class="cell-muted">11月20日</td><td>赵一鸣</td><td class="cell-num">0</td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-project-detail>详情</button></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--line)"><span class="muted mono" style="font-size:11px">1–6 / 36</span><div style="display:flex;gap:6px"><button class="btn btn-sm" type="button" disabled>上一页</button><button class="btn btn-sm" type="button">下一页</button></div></div>
+          </section>
+        </section>
+
+        <section class="page" id="page-project-detail" aria-labelledby="project-title">
+          <div class="page-head" style="margin-bottom:14px"><div><div class="crumb" style="margin-bottom:7px"><a href="#projects" data-page="projects" class="text-link">项目台账<svg aria-hidden="true"><use href="#i-chevron"/></svg></a><span class="crumb-sep">/</span><span>2025-041</span></div><h1 id="project-title" style="font-size:21px">暖冬图书馆志愿活动</h1><p>外国语学院 · 12月15日 09:00–16:00 · 图书馆一层</p></div><div class="head-actions"><button class="btn" type="button" data-toast="已复制分享链接">分享</button><button class="btn btn-primary" type="button" data-toast="审批流程接入现有权限">审批</button></div></div>
+          <section class="panel">
+            <div class="project-hero">
+              <span class="project-icon"><svg aria-hidden="true"><use href="#i-folder"/></svg></span>
+              <div><div class="project-title"><h2>暖冬图书馆志愿活动</h2><span class="chip chip-amber">待审批</span></div><div class="project-sub">2025-041 · 刘思远 · 更新于 2 小时前</div></div>
+              <div class="hero-actions"><button class="btn" type="button" data-toast="项目资料编辑">编辑</button><button class="icon-btn" type="button" aria-label="更多操作" data-toast="更多操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></div>
+            </div>
+            <div class="attention"><svg aria-hidden="true"><use href="#i-alert"/></svg><div><strong>立项申请待审核</strong><p>审核通过后可登记成员、安排场次并生成附件1。</p></div></div>
+            <div class="tabs" role="tablist" aria-label="项目详情"><button class="active" type="button" data-tab="overview">概览</button><button type="button" data-tab="members">成员名单</button><button type="button" data-tab="hours">时长</button><button type="button" data-tab="materials">材料</button><button type="button" data-tab="history">记录</button></div>
+            <div class="tab-body" data-tab-panel="overview">
+              <div class="two-col">
+                <div>
+                  <div class="section-title"><h3>基础信息</h3><button class="btn btn-ghost btn-sm" type="button" data-toast="基础信息编辑">编辑</button></div>
+                  <dl class="details"><dt>主办部门</dt><dd>外国语学院</dd><dt>活动地点</dt><dd>图书馆一层大厅</dd><dt>活动日期</dt><dd>12月15日 09:00–16:00</dd><dt>计划人数</dt><dd>30 人</dd><dt>项目说明</dt><dd>在图书馆开展冬季阅读陪伴与图书整理服务，面向校内师生。</dd></dl>
+                </div>
+                <div>
+                  <div class="section-title"><h3>流程</h3><span>5 个环节</span></div>
+                  <div class="steps">
+                    <div class="step done"><span class="step-dot"><svg aria-hidden="true"><use href="#i-check"/></svg></span><div><div class="step-title">项目创建</div><div class="step-meta">12月9日 18:20 · 刘思远</div></div><span class="step-state">已完成</span></div>
+                    <div class="step current"><span class="step-dot"><span style="width:6px;height:6px;border-radius:50%;background:#fff"></span></span><div><div class="step-title">立项审批</div><div class="step-meta">当前环节</div></div><span class="step-state">进行中</span></div>
+                    <div class="step"><span class="step-dot"></span><div><div class="step-title">成员招募</div><div class="step-meta">审批通过后开放</div></div><span class="step-state">待开始</span></div>
+                    <div class="step"><span class="step-dot"></span><div><div class="step-title">时长登记</div><div class="step-meta">活动结束后录入</div></div><span class="step-state">待开始</span></div>
+                    <div class="step"><span class="step-dot"></span><div><div class="step-title">材料归档</div><div class="step-meta">生成附件1并归档</div></div><span class="step-state">待开始</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-body" data-tab-panel="members" hidden>
+              <div class="section-title"><h3>成员名单</h3><div style="display:flex;gap:6px"><button class="btn btn-sm" type="button" data-toast="报名二维码">报名二维码</button><button class="btn btn-sm btn-primary" type="button" data-toast="成员登记表单">添加成员</button></div></div>
+              <div class="table-wrap"><table><thead><tr><th>姓名</th><th>学号</th><th>学院</th><th>岗位</th><th>状态</th><th></th></tr></thead><tbody><tr><td>陈嘉禾</td><td class="mono">21371021</td><td class="cell-muted">外国语学院</td><td>阅读陪伴</td><td><span class="chip chip-brand">已确认</span></td><td><button class="task-go" type="button" aria-label="成员操作" data-toast="成员操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></td></tr><tr><td>王清源</td><td class="mono">21371108</td><td class="cell-muted">外国语学院</td><td>图书整理</td><td><span class="chip chip-brand">已确认</span></td><td><button class="task-go" type="button" aria-label="成员操作" data-toast="成员操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></td></tr><tr><td>周明远</td><td class="mono">22371045</td><td class="cell-muted">计算机学院</td><td>现场引导</td><td><span class="chip chip-amber">待确认</span></td><td><button class="task-go" type="button" aria-label="成员操作" data-toast="成员操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></td></tr></tbody></table></div>
+            </div>
+            <div class="tab-body" data-tab-panel="hours" hidden>
+              <div class="section-title"><h3>时长明细</h3><button class="btn btn-sm" type="button" data-toast="批量登记时长">批量登记</button></div>
+              <div class="table-wrap"><table><thead><tr><th>姓名</th><th>服务场次</th><th>拟计</th><th>认定</th><th>状态</th></tr></thead><tbody><tr><td>陈嘉禾</td><td class="cell-muted">12月15日 上午</td><td class="cell-num">4 小时</td><td class="cell-num">4 小时</td><td><span class="chip chip-green">已通过</span></td></tr><tr><td>王清源</td><td class="cell-muted">12月15日 全天</td><td class="cell-num">7 小时</td><td class="cell-num">—</td><td><span class="chip chip-amber">待复核</span></td></tr></tbody></table></div>
+            </div>
+            <div class="tab-body" data-tab-panel="materials" hidden>
+              <div class="section-title"><h3>项目材料</h3><button class="btn btn-sm btn-primary" type="button" data-toast="生成附件1">生成附件1</button></div>
+              <div class="file-row"><span class="file-icon"><svg aria-hidden="true"><use href="#i-file"/></svg></span><div><div class="file-name">附件1 · 志愿服务项目申请表</div><div class="file-meta">v2 · 12月9日 18:32 · 刘思远</div></div><button class="btn btn-sm" type="button" data-toast="预览材料">预览</button></div>
+              <div class="file-row"><span class="file-icon"><svg aria-hidden="true"><use href="#i-file"/></svg></span><div><div class="file-name">招募问卷设计</div><div class="file-meta">草稿 · 12月9日 19:10</div></div><button class="btn btn-sm" type="button" data-toast="编辑草稿">编辑</button></div>
+            </div>
+            <div class="tab-body" data-tab-panel="history" hidden>
+              <div class="section-title"><h3>操作记录</h3><span>最近 7 天</span></div>
+              <div class="list"><div class="list-row"><div><div class="list-title">提交立项申请</div><div class="list-meta">刘思远 · 12月9日 18:32</div></div><span class="chip chip-blue">审批</span></div><div class="list-row"><div><div class="list-title">更新活动地点</div><div class="list-meta">刘思远 · 12月9日 18:23</div></div><span class="chip chip-neutral">信息</span></div><div class="list-row"><div><div class="list-title">创建项目</div><div class="list-meta">刘思远 · 12月9日 18:20</div></div><span class="chip chip-neutral">项目</span></div></div>
+            </div>
+          </section>
+        </section>
+</body>
+</html>
+        <section class="page" id="page-approvals" aria-labelledby="approvals-title">
+          <div class="page-head"><div><h1 id="approvals-title">项目审批</h1><p>4 项待处理 · 立项与信息变更</p></div><div class="head-actions"><button class="btn" type="button" data-toast="审批规则">审批规则</button></div></div>
+          <section class="panel">
+            <div class="toolbar"><label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索项目或申请人" aria-label="搜索审批"></label><select class="field-select" aria-label="审批类型"><option>全部类型</option><option>立项申请</option><option>信息变更</option></select><div class="toolbar-right"><span class="muted mono" style="font-size:11px">按提交时间排序</span></div></div>
+            <div class="list">
+              <article class="list-row" style="padding:16px 18px"><div><div class="task-title">暖冬图书馆志愿活动 <span class="chip chip-amber">立项申请</span></div><div class="list-meta" style="margin-top:6px">外国语学院 · 刘思远 · 12月9日 18:32</div><div class="list-meta">12月15日 09:00–16:00 · 图书馆一层 · 预计 30 人</div></div><div style="display:flex;align-items:center;gap:7px"><button class="btn btn-sm" type="button" data-project-detail>查看</button><button class="btn btn-sm btn-primary" type="button" data-toast="已通过审批">通过</button></div></article>
+              <article class="list-row" style="padding:16px 18px"><div><div class="task-title">运动会补给站 <span class="chip chip-blue">信息变更</span></div><div class="list-meta" style="margin-top:6px">体育部 · 林知夏 · 12月9日 15:10</div><div class="list-meta">活动地点：东区操场 → 体育馆北门</div></div><div style="display:flex;align-items:center;gap:7px"><button class="btn btn-sm" type="button" data-project-detail>查看</button><button class="btn btn-sm btn-primary" type="button" data-toast="已通过审批">通过</button></div></article>
+              <article class="list-row" style="padding:16px 18px"><div><div class="task-title">校园导览志愿讲解 <span class="chip chip-blue">信息变更</span></div><div class="list-meta" style="margin-top:6px">校团委 · 王清源 · 12月8日 20:44</div><div class="list-meta">计划人数：12 人 → 18 人</div></div><div style="display:flex;align-items:center;gap:7px"><button class="btn btn-sm" type="button" data-project-detail>查看</button><button class="btn btn-sm btn-primary" type="button" data-toast="已通过审批">通过</button></div></article>
+            </div>
+          </section>
+        </section>        <section class="page" id="page-hours" aria-labelledby="hours-title">
+          <div class="page-head"><div><h1 id="hours-title">时长管理</h1><p>本月 428 小时已认定 · 3 项待复核</p></div><div class="head-actions"><button class="btn" type="button" data-toast="导出时长明细"><svg aria-hidden="true"><use href="#i-download"/></svg>导出</button><button class="btn btn-primary" type="button" data-toast="批量登记时长"><svg aria-hidden="true"><use href="#i-plus"/></svg><svg class="btn-plus" aria-hidden="true"><use href="#i-plus"/></svg>登记时长</button></div></div>
+          <div class="metric-row" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><button class="metric" type="button"><span class="metric-label">待复核</span><span class="metric-value metric-alert">3<small>项</small></span></button><button class="metric" type="button"><span class="metric-label">本月已认定</span><span class="metric-value">428<small>小时</small></span></button><button class="metric" type="button"><span class="metric-label">参与成员</span><span class="metric-value">96<small>人</small></span></button></div>
+          <section class="panel"><div class="toolbar"><label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索项目或成员" aria-label="搜索时长"></label><select class="field-select" aria-label="复核状态"><option>全部状态</option><option>待复核</option><option>已通过</option><option>已驳回</option></select></div><div class="table-wrap"><table><thead><tr><th>项目</th><th>成员</th><th>服务日期</th><th>拟计</th><th>认定</th><th>复核状态</th><th style="text-align:right">操作</th></tr></thead><tbody><tr><td><button class="row-link" type="button" data-project-detail>社区助老服务</button></td><td>陈嘉禾</td><td class="cell-muted">12月8日</td><td class="cell-num">4</td><td class="cell-num">—</td><td><span class="chip chip-amber">待复核</span></td><td><div class="cell-actions"><button class="btn btn-sm btn-primary" type="button" data-toast="时长已通过">通过</button></div></td></tr><tr><td><button class="row-link" type="button" data-project-detail>社区助老服务</button></td><td>王清源</td><td class="cell-muted">12月8日</td><td class="cell-num">3</td><td class="cell-num">—</td><td><span class="chip chip-amber">待复核</span></td><td><div class="cell-actions"><button class="btn btn-sm btn-primary" type="button" data-toast="时长已通过">通过</button></div></td></tr><tr><td><button class="row-link" type="button" data-project-detail>社区儿童课业辅导</button></td><td>周明远</td><td class="cell-muted">11月28日</td><td class="cell-num">6</td><td class="cell-num">6</td><td><span class="chip chip-green">已通过</span></td><td><div class="cell-actions"><button class="btn btn-sm" type="button" data-toast="时长详情">详情</button></div></td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="page" id="page-materials" aria-labelledby="materials-title">
+          <div class="page-head"><div><h1 id="materials-title">项目材料</h1><p>附件1 与招募问卷 · 按项目归档</p></div></div>
+          <section class="panel"><div class="toolbar"><label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索项目" aria-label="搜索材料"></label><select class="field-select" aria-label="材料状态"><option>全部材料</option><option>待生成</option><option>已归档</option></select></div><div class="list"><div class="list-row" style="padding:15px 18px"><div><div class="list-title">暖冬图书馆志愿活动</div><div class="list-meta">附件1 · v2 · 12月9日更新</div></div><div style="display:flex;gap:6px"><button class="btn btn-sm" type="button" data-toast="预览附件1">预览</button><button class="btn btn-sm" type="button" data-project-detail>项目</button></div></div><div class="list-row" style="padding:15px 18px"><div><div class="list-title">运动会补给站</div><div class="list-meta">招募问卷 · 草稿 · 12月9日</div></div><div style="display:flex;gap:6px"><button class="btn btn-sm" type="button" data-toast="编辑问卷">编辑</button><button class="btn btn-sm" type="button" data-project-detail>项目</button></div></div><div class="list-row" style="padding:15px 18px"><div><div class="list-title">社区儿童课业辅导</div><div class="list-meta">附件1 · 已归档 · 11月30日</div></div><div style="display:flex;gap:6px"><button class="btn btn-sm" type="button" data-toast="下载材料"><svg aria-hidden="true"><use href="#i-download"/></svg>下载</button><button class="btn btn-sm" type="button" data-project-detail>项目</button></div></div></div></section>
+        </section>
+
+        <section class="page" id="page-members" aria-labelledby="members-title">
+          <div class="page-head"><div><h1 id="members-title">成员管理</h1><p>184 名成员 · 32 名本月新增</p></div><div class="head-actions"><button class="btn" type="button" data-toast="导入成员">导入</button><button class="btn btn-primary" type="button" data-toast="添加成员"><svg aria-hidden="true"><use href="#i-plus"/></svg>添加成员</button></div></div>
+          <section class="panel"><div class="toolbar"><label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索姓名或学号" aria-label="搜索成员"></label><select class="field-select" aria-label="用户组"><option>全部用户组</option><option>数据管理员</option><option>活动管理员</option><option>正式用户</option></select><select class="field-select" aria-label="状态"><option>全部状态</option><option>正常</option><option>已停用</option></select></div><div class="table-wrap"><table><thead><tr><th>姓名</th><th>学号</th><th>学院</th><th>用户组</th><th>参与项目</th><th>状态</th><th></th></tr></thead><tbody><tr><td><div style="display:flex;align-items:center;gap:8px"><span class="avatar" style="width:27px;height:27px;font-size:10px">董</span><strong style="font-size:12.5px;font-weight:550">董致澄</strong></div></td><td class="mono">20231001</td><td class="cell-muted">计算机学院</td><td><span class="chip chip-brand">数据管理员</span></td><td class="cell-num">12</td><td><span class="chip chip-green">正常</span></td><td><button class="task-go" type="button" aria-label="成员操作" data-toast="成员操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></td></tr><tr><td><div style="display:flex;align-items:center;gap:8px"><span class="avatar" style="width:27px;height:27px;font-size:10px;background:#7c3aed">陈</span><strong style="font-size:12.5px;font-weight:550">陈嘉禾</strong></div></td><td class="mono">21371021</td><td class="cell-muted">外国语学院</td><td><span class="chip chip-neutral">正式用户</span></td><td class="cell-num">8</td><td><span class="chip chip-green">正常</span></td><td><button class="task-go" type="button" aria-label="成员操作" data-toast="成员操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></td></tr><tr><td><div style="display:flex;align-items:center;gap:8px"><span class="avatar" style="width:27px;height:27px;font-size:10px;background:#0284c7">王</span><strong style="font-size:12.5px;font-weight:550">王清源</strong></div></td><td class="mono">21371108</td><td class="cell-muted">外国语学院</td><td><span class="chip chip-neutral">活动管理员</span></td><td class="cell-num">5</td><td><span class="chip chip-green">正常</span></td><td><button class="task-go" type="button" aria-label="成员操作" data-toast="成员操作"><svg aria-hidden="true"><use href="#i-more"/></svg></button></td></tr></tbody></table></div><div style="display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border-top:1px solid var(--line)"><span class="muted mono" style="font-size:11px">1–3 / 184</span><div style="display:flex;gap:6px"><button class="btn btn-sm" type="button" disabled>上一页</button><button class="btn btn-sm" type="button">下一页</button></div></div></section>
+        </section>
+        <section class="page" id="page-recruit-plaza" aria-labelledby="plaza-title">
+          <div class="page-head"><div><h1 id="plaza-title">活动招募</h1></div><div class="head-actions"><button class="btn" type="button" data-toast="已按截止日期排序">截止日期</button></div></div>
+          <section class="panel">
+            <div class="toolbar"><label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="搜索活动名称、部门或地点" aria-label="搜索活动"></label><select class="field-select" aria-label="服务类型"><option>全部类型</option><option>校园服务</option><option>社区服务</option><option>文化讲解</option><option>助学辅导</option></select><div class="toolbar-right"><span class="muted mono" style="font-size:11px">招募中 12 项</span></div></div>
+            <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,.8fr);gap:18px;padding:18px">
+              <div class="stack">
+                <article class="panel" style="box-shadow:none"><div class="project-hero" style="padding:16px 18px"><span class="project-icon"><svg aria-hidden="true"><use href="#i-folder"/></svg></span><div style="min-width:0;flex:1"><div class="project-title"><h2 style="font-size:15px">校园导览志愿讲解</h2><span class="chip chip-green">招募中</span></div><div class="project-sub">校团委 · 12月12日 09:00–12:00 · 校园东门</div><div class="project-sub">已报名 18 / 24 人 · 报名截止 12月11日</div></div><button class="btn btn-sm btn-primary" type="button" data-toast="报名信息已提交">报名</button></div></article>
+                <article class="panel" style="box-shadow:none"><div class="project-hero" style="padding:16px 18px"><span class="project-icon"><svg aria-hidden="true"><use href="#i-folder"/></svg></span><div style="min-width:0;flex:1"><div class="project-title"><h2 style="font-size:15px">运动会补给站</h2><span class="chip chip-green">招募中</span></div><div class="project-sub">体育部 · 12月14日 08:00–17:00 · 东区操场</div><div class="project-sub">已报名 32 / 40 人 · 报名截止 12月12日</div></div><button class="btn btn-sm btn-primary" type="button" data-toast="报名信息已提交">报名</button></div></article>
+                <article class="panel" style="box-shadow:none"><div class="project-hero" style="padding:16px 18px"><span class="project-icon"><svg aria-hidden="true"><use href="#i-folder"/></svg></span><div style="min-width:0;flex:1"><div class="project-title"><h2 style="font-size:15px">社区儿童课业辅导</h2><span class="chip chip-amber">即将截止</span></div><div class="project-sub">计算机学院 · 12月13日 14:00–17:00 · 社区服务中心</div><div class="project-sub">已报名 14 / 16 人 · 报名截止 12月11日</div></div><button class="btn btn-sm btn-primary" type="button" data-toast="报名信息已提交">报名</button></div></article>
+              </div>
+              <div class="stack">
+                <section class="panel"><div class="panel-head"><h2 class="panel-title">我的报名</h2><button class="btn btn-ghost btn-sm" type="button" data-page="my-services">我的服务<svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div><div class="list"><div class="list-row"><div><div class="list-title">社区助老服务</div><div class="list-meta">12月8日 · 已确认</div></div><span class="chip chip-green">已确认</span></div><div class="list-row"><div><div class="list-title">校园导览志愿讲解</div><div class="list-meta">12月12日 · 等待确认</div></div><span class="chip chip-amber">待确认</span></div></div></section>
+                <section class="panel"><div class="panel-head"><h2 class="panel-title">报名须知</h2></div><div class="panel-body" style="display:grid;gap:10px;font-size:12px"><div style="display:flex;justify-content:space-between;gap:12px"><span class="muted">每人最多</span><span>同时报名 3 项</span></div><div style="display:flex;justify-content:space-between;gap:12px"><span class="muted">报名方式</span><span>在线登记</span></div><div style="display:flex;justify-content:space-between;gap:12px"><span class="muted">取消报名</span><span>截止前可取消</span></div></div></section>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <section class="page" id="page-my-services" aria-labelledby="services-title">
+          <div class="page-head"><div><h1 id="services-title">我的服务</h1></div></div>
+          <div class="metric-row" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:16px"><button class="metric" type="button"><span class="metric-label">已报名服务</span><span class="metric-value">4<small>项</small></span></button><button class="metric" type="button"><span class="metric-label">已参加服务</span><span class="metric-value">3<small>项</small></span></button><button class="metric" type="button"><span class="metric-label">已公布认定时长</span><span class="metric-value">28<small>小时</small></span></button></div>
+          <section class="panel"><div class="toolbar"><label class="search"><svg aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="活动名称、学院或地点" aria-label="搜索我的服务"></label><select class="field-select" aria-label="服务记录"><option>全部</option><option>已报名待参加</option><option>已参加</option></select></div><div class="table-wrap"><table><thead><tr><th>活动</th><th>服务日期</th><th>服务地点</th><th>认定时长</th><th>状态</th></tr></thead><tbody><tr><td><button class="row-link" type="button" data-toast="查看本人服务记录">社区助老服务</button></td><td class="cell-muted">12月8日</td><td class="cell-muted">社区服务中心</td><td class="cell-num">4 小时</td><td><span class="chip chip-green">已参加</span></td></tr><tr><td><button class="row-link" type="button" data-toast="查看本人服务记录">校园导览志愿讲解</button></td><td class="cell-muted">12月12日</td><td class="cell-muted">校园东门</td><td class="cell-num">—</td><td><span class="chip chip-amber">已报名</span></td></tr><tr><td><button class="row-link" type="button" data-toast="查看本人服务记录">社区儿童课业辅导</button></td><td class="cell-muted">11月28日</td><td class="cell-muted">社区服务中心</td><td class="cell-num">6 小时</td><td><span class="chip chip-green">已参加</span></td></tr></tbody></table></div></section>
+        </section>
+
+        <section class="page" id="page-profile" aria-labelledby="profile-title">
+          <div class="page-head"><div><h1 id="profile-title">个人信息</h1></div><div class="head-actions"><button class="btn btn-primary" type="button" data-toast="资料已刷新">刷新信息</button></div></div>
+          <div class="grid-main"><section class="panel"><div class="panel-head"><h2 class="panel-title">基本资料</h2></div><div class="panel-body"><dl class="details" style="grid-template-columns:130px minmax(0,1fr)"><dt>姓名</dt><dd>董致澄</dd><dt>登录账号</dt><dd class="mono">20231001</dd><dt>学号 / 人员编号</dt><dd class="mono">20231001</dd><dt>绑定手机号</dt><dd class="mono">138 0013 8000</dd></dl></div></section><section class="panel"><div class="panel-head"><h2 class="panel-title">账号与访问</h2></div><div class="panel-body" style="display:grid;gap:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="list-title">登录状态</div><div class="list-meta">会话有效</div></div><span class="chip chip-green">已登录</span></div><div class="divider"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="list-title">验证方式</div><div class="list-meta">学校统一认证</div></div></div><div class="divider"></div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div class="list-title">用户组</div><div class="list-meta">数据管理员</div></div></div></div></section></div>
+        </section>      </main>
+    </div>
+  </div>
+
+  <div class="mobile-overlay" id="overlay" hidden></div>
+
+  <div class="modal-backdrop" id="projectModal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="newProjectTitle">
+      <div class="modal-head"><div><h2 id="newProjectTitle">新建项目</h2><p>创建后进入立项审批</p></div><button class="icon-btn" type="button" aria-label="关闭" data-close-project><svg aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="modal-body"><div class="form-grid"><div class="field full"><label for="pname">项目名称</label><input id="pname" placeholder="例如：暖冬图书馆志愿活动"></div><div class="field"><label for="pdept">主办部门</label><select id="pdept"><option>校团委</option><option>计算机学院</option><option>外国语学院</option><option>体育部</option></select></div><div class="field"><label for="powner">负责人</label><input id="powner" value="董致澄" readonly></div><div class="field"><label for="pstart">开始日期</label><input id="pstart" type="date" value="2025-12-15"></div><div class="field"><label for="pend">结束日期</label><input id="pend" type="date" value="2025-12-15"></div><div class="field full"><label for="plocation">活动地点</label><input id="plocation" placeholder="填写具体地点"></div><div class="field full"><label for="pdesc">项目说明</label><textarea id="pdesc" placeholder="简要说明服务内容与对象"></textarea></div></div></div>
+      <div class="modal-foot"><button class="btn" type="button" data-close-project>取消</button><button class="btn btn-primary" type="button" data-create-project>创建项目</button></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const pages = { "recruit-plaza":"活动招募", "my-services":"我的服务", profile:"个人信息", dashboard:'工作台', projects:'项目台账', project:'项目详情', approvals:'项目审批', hours:'时长管理', materials:'项目材料', members:'成员管理' };
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('overlay');
+      const menuBtn = document.getElementById('menuBtn');
+      const crumb = document.getElementById('crumb');
+      const modal = document.getElementById('projectModal');
+      function closeMenu() { sidebar.classList.remove('open'); overlay.hidden = true; menuBtn.setAttribute('aria-expanded','false'); }
+      function showPage(name) {
+        if (!pages[name]) return;
+        document.querySelectorAll('.page').forEach((page) => page.classList.toggle('active', page.id === (name === 'project' ? 'page-project-detail' : 'page-' + name)));
+        document.querySelectorAll('.nav-item').forEach((item) => item.classList.toggle('active', item.dataset.page === name || (name === 'project' && item.dataset.page === 'projects')));
+        crumb.textContent = pages[name];
+        closeMenu();
+        window.scrollTo(0, 0);
+      }
+      function openModal() { modal.hidden = false; document.getElementById('pname')?.focus(); }
+      function closeModal() { modal.hidden = true; }
+      function toast(message) {
+        document.querySelector('.toast')?.remove();
+        const el = document.createElement('div');
+        el.className = 'toast'; el.setAttribute('role','status');
+        el.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg><span></span>';
+        el.querySelector('span').textContent = message;
+        document.body.append(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+      document.addEventListener('click', (event) => {
+        const pageTarget = event.target.closest('[data-page]');
+        if (pageTarget) { event.preventDefault(); showPage(pageTarget.dataset.page); return; }
+        if (event.target.closest('[data-project-detail]')) { event.preventDefault(); showPage('project'); return; }
+        if (event.target.closest('[data-open-project]')) { event.preventDefault(); openModal(); return; }
+        if (event.target.closest('[data-close-project]')) { event.preventDefault(); closeModal(); return; }
+        if (event.target.closest('[data-create-project]')) { event.preventDefault(); closeModal(); toast('项目已创建，进入立项审批'); return; }
+        const toastTarget = event.target.closest('[data-toast]');
+        if (toastTarget) { event.preventDefault(); toast(toastTarget.dataset.toast); }
+      });
+      menuBtn.addEventListener('click', () => {
+        const open = !sidebar.classList.contains('open');
+        sidebar.classList.toggle('open', open); overlay.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open));
+      });
+      overlay.addEventListener('click', closeMenu);
+      modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
+      document.addEventListener('keydown', (event) => { if (event.key === 'Escape') { closeModal(); closeMenu(); } });
+      document.querySelectorAll('[data-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('[data-tab]').forEach((item) => item.classList.toggle('active', item === tab));
+          document.querySelectorAll('[data-tab-panel]').forEach((panel) => { panel.hidden = panel.dataset.tabPanel !== tab.dataset.tab; });
+        });
+      });
+      document.querySelectorAll('.segmented button').forEach((button) => {
+        button.addEventListener('click', () => {
+          button.parentElement.querySelectorAll('button').forEach((item) => item.classList.toggle('active', item === button));
+          toast(button.dataset.view === 'pending' ? '当前显示待处理项目' : button.dataset.view === 'mine' ? '当前显示我负责的项目' : '当前显示全部项目');
+        });
+      });
+      document.getElementById('projectSearch')?.addEventListener('input', (event) => {
+        const q = event.target.value.trim().toLowerCase();
+        document.querySelectorAll('#projectTable tbody tr').forEach((row) => { row.hidden = !!q && !row.textContent.toLowerCase().includes(q); });
+      });
+    })();
+  </script>
+</body>
+</html>
