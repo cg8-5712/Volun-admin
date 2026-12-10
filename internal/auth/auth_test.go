@@ -86,6 +86,8 @@ func TestSSOUnavailableReturnsToRecruitForm(t *testing.T) {
 }
 
 func TestSSOCallbackExchangesTokenAndCreatesSession(t *testing.T) {
+	const frontend = "https://volunteer.example.test"
+	const callback = frontend + "/auth/sso/callback"
 	transport := roundTripFunc(func(req *http.Request) (*http.Response, error) {
 		if req.URL.Path == "/token" {
 			body, err := io.ReadAll(req.Body)
@@ -96,7 +98,7 @@ func TestSSOCallbackExchangesTokenAndCreatesSession(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for key, want := range map[string]string{"code": "one-time", "redirect_uri": "http://localhost:8080/auth/sso/callback", "client_id": "client-test", "client_secret": "secret-test", "grant_type": "authorization_code"} {
+			for key, want := range map[string]string{"code": "one-time", "redirect_uri": callback, "client_id": "client-test", "client_secret": "secret-test", "grant_type": "authorization_code"} {
 				if form.Get(key) != want {
 					t.Fatalf("token form %s = %q, want %q", key, form.Get(key), want)
 				}
@@ -109,7 +111,8 @@ func TestSSOCallbackExchangesTokenAndCreatesSession(t *testing.T) {
 		return response(404, `{}`), nil
 	})
 	s := testService(t, transport)
-	s.Config.FrontendURL = "http://localhost:5173"
+	s.Config.FrontendURL = frontend
+	s.Config.SSORedirectURI = callback
 	var logs bytes.Buffer
 	previous := slog.Default()
 	slog.SetDefault(slog.New(slog.NewJSONHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
@@ -122,7 +125,7 @@ func TestSSOCallbackExchangesTokenAndCreatesSession(t *testing.T) {
 	r.GET("/sso/callback", s.SSOCallback)
 	w := httptest.NewRecorder()
 	r.ServeHTTP(w, httptest.NewRequest("GET", "/sso/callback?code=one-time&state="+state, nil))
-	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != "http://localhost:5173/set-password" {
+	if w.Code != http.StatusSeeOther || w.Header().Get("Location") != frontend+"/set-password" {
 		t.Fatalf("status/location = %d/%q", w.Code, w.Header().Get("Location"))
 	}
 	if w.Header().Get("Set-Cookie") == "" {

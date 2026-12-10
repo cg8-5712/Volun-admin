@@ -60,6 +60,8 @@ docker compose up -d --build --wait
 
 默认访问 `http://localhost:8080`，开发管理员账号为 `admin`。API 启动时执行数据库迁移，并按 `DEV_ADMIN_PASSWORD` 初始化或更新开发管理员账号。生产部署见 [工作流说明](.github/WORKFLOWS.md)。
 
+通过域名访问 Compose 服务时，在 `.env` 中将 `FRONTEND_URL` 设置为浏览器实际访问的站点源，例如 `https://volun-data.cg8.tech`，然后执行 `docker compose up -d api` 应用配置。`SSO_REDIRECT_URI` 需要与学校登记的回调完全一致，通常是同一站点下的 `/auth/sso/callback`。未设置时，Compose 根据 `FRONTEND_URL` 生成默认回调。
+
 ## 配置
 
 服务自动读取启动工作目录下的 `.env`，显式环境变量优先。请在仓库根目录启动，可将 `.env.example` 复制为 `.env` 后填写；`.env.example` 本身不自动加载。例如：
