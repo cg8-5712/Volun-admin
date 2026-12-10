@@ -147,7 +147,6 @@ export default function ActivityHome({
     lock = useRef(false),
     mounted = useRef(false),
     requestID = useRef(0);
-  const name = session.user.name || session.user.username || "平台用户";
   const canCreate = session.user.groups.some((g) =>
     ["super_admin", "activity_admin"].includes(g),
   );
@@ -244,15 +243,6 @@ export default function ActivityHome({
       if (mounted.current) setDetailLoading(false);
     }
   };
-  const focusSection = (ref: React.RefObject<HTMLElement | null>) => {
-    ref.current?.scrollIntoView?.({
-      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
-        ? "auto"
-        : "smooth",
-      block: "start",
-    });
-    ref.current?.focus({ preventScroll: true });
-  };
   const fields: Array<{
     key: keyof CreateProject;
     label: string;
@@ -327,11 +317,6 @@ export default function ActivityHome({
           <div className="page-heading">
             <div>
               <h1>活动管理工作台</h1>
-              <p>
-                {isSuper
-                  ? "查看全平台项目，跟进志愿服务筹备与协作。"
-                  : "查看我负责的项目，让志愿服务有序开展。"}
-              </p>
             </div>
             <div className="activity-actions">
               <button
@@ -340,7 +325,7 @@ export default function ActivityHome({
                 disabled={loading}
               >
                 <Icon name="refresh" />
-                {loading ? "正在刷新…" : "刷新数据"}
+                {loading ? "正在刷新…" : "刷新"}
               </button>
               <button
                 className="button primary"
@@ -362,43 +347,6 @@ export default function ActivityHome({
               {notice}
             </p>
           )}
-          <section className="activity-hero">
-            <div>
-              <h2>你好，{name}</h2>
-              <p>
-                {data
-                  ? data.summary.pending_count
-                    ? `有 ${data.summary.pending_count} 个项目需要跟进，先从待办开始。`
-                    : "当前没有待跟进项目，准备好开启下一次服务了吗？"
-                  : "在一个地方查看项目进度、整理待办、开始新的服务。"}
-              </p>
-              <div className="activity-actions">
-                <button
-                  className="button primary"
-                  onClick={() => focusSection(tasksRef)}
-                >
-                  <ActivityIcon name="check" />
-                  查看我的待办
-                </button>
-                <button
-                  className="button secondary"
-                  onClick={() => focusSection(recentRef)}
-                >
-                  查看近期项目
-                  <Icon name="arrow" />
-                </button>
-              </div>
-            </div>
-            <div className="activity-hero-art" aria-hidden="true">
-              <div className="activity-art-sheet">
-                <Icon name="heart" />
-                <i />
-                <i />
-                <i />
-              </div>
-              <span>一起，让善意发生</span>
-            </div>
-          </section>
           {error ? (
             <section className="panel activity-error" role="alert">
               <Icon name="info" />
@@ -705,14 +653,6 @@ export default function ActivityHome({
               {detailError}
             </p>
           )}
-          <footer className="activity-footer">
-            <span>北京航空航天大学 · 志愿服务项目管理平台</span>
-            <span>
-              {data
-                ? `数据更新于 ${new Date(data.generated_at).toLocaleTimeString("zh-CN", { hour12: false })}`
-                : "活动管理"}
-            </span>
-          </footer>
         </main>
       </div>
       {creating && (

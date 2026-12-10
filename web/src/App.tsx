@@ -7,6 +7,7 @@ import "./style.css";
 import "./activity.css";
 import "./workspace.css";
 import "./theme.css";
+import "./redesign.css";
 import ActivityHome from "./ActivityHome.tsx";
 import ProjectsPage from "./pages/ProjectsPage.tsx";
 import ApprovalsPage from "./pages/ApprovalsPage.tsx";
@@ -616,7 +617,7 @@ function Application() {
               <h1>个人信息</h1>
               {canManage(session) && (
                 <a
-                  className="activity-text-button"
+                  className="page-heading-link"
                   href="/activity"
                   onClick={(e) => {
                     e.preventDefault();
@@ -626,7 +627,6 @@ function Application() {
                   返回活动工作台
                 </a>
               )}
-              <p>报名前请确认姓名、学号 / 人员编号，并绑定本人手机号。</p>
             </div>
             <button
               className="button secondary"
@@ -647,34 +647,29 @@ function Application() {
               {notice}
             </p>
           )}
-          <section className="workspace-info" aria-label="报名资料完整度">
-            <div>
-              <strong>
-                {profileComplete(user) ? "报名资料已完善" : "报名资料待完善"}
-              </strong>
-              <p>
-                {profileComplete(user)
-                  ? "姓名、学号和手机号已齐全，可以报名志愿服务。"
-                  : "请先绑定手机号；姓名或学号缺失时，请联系管理员核实补全。"}
-              </p>
-            </div>
-            {profileComplete(user) && (
-              <button
-                className="button primary"
-                onClick={() => {
-                  const target = sessionStorage.getItem("volunteer_return");
-                  sessionStorage.removeItem("volunteer_return");
-                  navigate(
-                    target?.startsWith("/signup?project=")
-                      ? target
-                      : "/recruitment",
-                  );
-                }}
-              >
-                继续报名
-              </button>
-            )}
-          </section>
+          {profileComplete(user) ? (
+            <button
+              className="button primary"
+              onClick={() => {
+                const target = sessionStorage.getItem("volunteer_return");
+                sessionStorage.removeItem("volunteer_return");
+                navigate(
+                  target?.startsWith("/signup?project=")
+                    ? target
+                    : "/recruitment",
+                );
+              }}
+            >
+              继续报名
+            </button>
+          ) : (
+            <section className="workspace-info" aria-label="报名资料完整度">
+              <div>
+                <strong>报名资料待完善</strong>
+                <p>请先绑定手机号；姓名或学号缺失时，请联系管理员核实补全。</p>
+              </div>
+            </section>
+          )}
           <section className="identity-banner">
             <span className="avatar large">{name.slice(0, 1)}</span>
             <div>
@@ -716,16 +711,8 @@ function Application() {
                   <dt>学号 / 人员编号</dt>
                   <dd>{user.id || "未提供"}</dd>
                 </div>
-                <div>
-                  <dt>绑定手机号</dt>
-                  <dd>{user.phone || "尚未绑定"}</dd>
-                </div>
               </dl>
               <PhoneBinding phone={user.phone} onBound={setSession} />
-              <p className="panel-note">
-                <Icon name="info" />
-                资料来自当前账号记录，如需更正请联系管理员。
-              </p>
             </section>
             <div className="right-column">
               <section className="panel">
@@ -754,9 +741,6 @@ function Application() {
                     </dd>
                   </div>
                 </dl>
-                <p className="panel-note">
-                  退出平台会撤销当前平台会话，不会退出学校其他系统。
-                </p>
               </section>
               <section className="panel">
                 <div className="panel-heading">
@@ -782,9 +766,6 @@ function Application() {
               </section>
             </div>
           </div>
-          <footer className="page-footer">
-            北京航空航天大学 · 志愿服务项目管理平台
-          </footer>
         </main>
       </div>
     </div>

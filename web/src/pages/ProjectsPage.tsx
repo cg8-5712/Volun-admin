@@ -283,22 +283,9 @@ export default function ProjectsPage({
       projectCount={data?.summary?.project_count}
     >
       <div className="max-w-[1400px] mx-auto space-y-6">
-        {/* Page Header */}
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">{title}</h1>
-            {section && (
-              <p className="text-muted-foreground">
-                选择项目后
-                {section === "hours"
-                  ? "登记、补录或查看服务时长"
-                  : "编辑、生成或下载附件1材料"}
-                。
-              </p>
-            )}
-            <p className="text-muted-foreground">
-              从立项到归档，在一个地方管理志愿服务全流程。
-            </p>
+            <h1 className="text-3xl font-bold text-foreground">{title}</h1>
           </div>
           <div className="flex flex-wrap gap-3">
             {!section && isSuper && (
@@ -364,18 +351,18 @@ export default function ProjectsPage({
         {data && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {stats.map((stat) => (
-              <Card key={stat.label} className="hover:shadow-md transition-shadow">
+              <Card key={stat.label} className="projects-metric">
                 <CardContent>
                   <div className="flex items-start justify-between mb-4">
                     <span className="text-sm font-medium text-muted-foreground">
                       {stat.label}
                     </span>
-                    <span className="activity-stat-icon">
+                    <span className="projects-metric-icon">
                       <Icon name={stat.icon} />
                     </span>
                   </div>
                   <div className="flex items-baseline gap-2 mb-2">
-                    <span className="text-3xl font-bold text-primary tabular-nums">
+                    <span className="projects-metric-value tabular-nums">
                       {stat.value}
                     </span>
                     <span className="text-sm text-muted-foreground">
@@ -466,32 +453,24 @@ export default function ProjectsPage({
               <Button type="submit" variant="secondary" disabled={loading}>
                 查询
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={resetFilters}
-              >
+              <Button type="button" variant="ghost" onClick={resetFilters}>
                 重置
               </Button>
             </form>
 
             {/* Filter Meta */}
-            <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <div className="projects-result-meta">
               <span>共 {data?.total ?? 0} 个项目</span>
-              <span>保留 12 种业务状态 · 按更新时间倒序</span>
             </div>
 
             {/* Selection Bar */}
             {selected.size > 0 && (
               <div className="flex items-center gap-4 p-3 bg-primary/10 border border-primary/20 rounded-md">
                 <span className="text-sm">
-                  已选 <strong className="font-semibold">{selected.size}</strong> 项
+                  已选{" "}
+                  <strong className="font-semibold">{selected.size}</strong> 项
                 </span>
-                <Button
-                  variant="link"
-                  size="sm"
-                  onClick={exportSelected}
-                >
+                <Button variant="link" size="sm" onClick={exportSelected}>
                   导出所选
                 </Button>
                 <Button
@@ -534,9 +513,11 @@ export default function ProjectsPage({
               </div>
             ) : data?.items?.length ? (
               <>
-                {/* Table */}
-                <div className="border border-border rounded-lg overflow-hidden">
-                  <div className="overflow-x-auto">
+                <div
+                  className="projects-table-desktop border border-border rounded-lg overflow-hidden"
+                  aria-hidden="true"
+                >
+                  <div className="overflow-x-auto projects-table-wrap">
                     <table className="w-full text-sm">
                       <thead className="bg-muted/50 border-b border-border">
                         <tr>
@@ -549,6 +530,7 @@ export default function ProjectsPage({
                               }
                               onChange={toggleAll}
                               className="rounded border-border"
+                              aria-label="全选当前页项目"
                             />
                           </th>
                           <th className="px-4 py-3 text-left font-medium text-foreground">
@@ -615,17 +597,21 @@ export default function ProjectsPage({
                               </div>
                             </td>
                             <td className="px-4 py-3">
-                              <Badge variant={statusVariants[p.status] ?? "draft"}>
+                              <Badge
+                                variant={statusVariants[p.status] ?? "draft"}
+                              >
                                 {p.status}
                               </Badge>
                               <div className="text-xs text-muted-foreground mt-1">
                                 {
-                                  ({
-                                    draft: "立项草稿",
-                                    pending: "待立项审核",
-                                    approved: "立项通过",
-                                    returned: "立项退回",
-                                  } as Record<string, string>)[p.approval || ""]
+                                  (
+                                    {
+                                      draft: "立项草稿",
+                                      pending: "待立项审核",
+                                      approved: "立项通过",
+                                      returned: "立项退回",
+                                    } as Record<string, string>
+                                  )[p.approval || ""]
                                 }
                               </div>
                             </td>
@@ -672,6 +658,75 @@ export default function ProjectsPage({
                       </tbody>
                     </table>
                   </div>
+                </div>
+                <div className="projects-card-list" role="list">
+                  {data.items.map((p) => (
+                    <article
+                      className="projects-card-row"
+                      role="listitem"
+                      key={p.id}
+                    >
+                      <div className="projects-card-head">
+                        <div>
+                          <button
+                            className="projects-card-title"
+                            onClick={() => openProject(p.id)}
+                          >
+                            {p.name}
+                          </button>
+                          <p className="projects-card-meta">
+                            {p.code} · {p.department}
+                          </p>
+                        </div>
+                        <Badge variant={statusVariants[p.status] ?? "draft"}>
+                          {p.status}
+                        </Badge>
+                      </div>
+                      <dl className="projects-card-details">
+                        <div>
+                          <dt>负责人</dt>
+                          <dd>{p.owner_name || "—"}</dd>
+                        </div>
+                        <div>
+                          <dt>活动时间</dt>
+                          <dd>
+                            {p.starts_on} 至 {p.ends_on}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>活动地点</dt>
+                          <dd>{p.location || "—"}</dd>
+                        </div>
+                      </dl>
+                      <div className="projects-card-actions">
+                        <button type="button" onClick={() => openProject(p.id)}>
+                          详情
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigate(`/projects/${p.id}?tab=recruit`)
+                          }
+                        >
+                          成员
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onNavigate(`/hours?project=${p.id}`)}
+                        >
+                          时长
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onNavigate(`/materials?project=${p.id}`)
+                          }
+                        >
+                          材料
+                        </button>
+                      </div>
+                    </article>
+                  ))}
                 </div>
 
                 {/* Pagination */}
@@ -742,10 +797,6 @@ export default function ProjectsPage({
         </Card>
 
         {/* Footer */}
-        <div className="flex items-center justify-between text-sm text-muted-foreground pt-6 border-t border-border">
-          <span>北京航空航天大学 · 志愿服务项目管理平台</span>
-          <span>{title} · 真实数据</span>
-        </div>
       </div>
 
       {/* Create Project Dialog */}
@@ -760,10 +811,7 @@ export default function ProjectsPage({
           <form onSubmit={createProject} className="space-y-6">
             <div className="grid grid-cols-2 gap-4">
               {fields.map((f) => (
-                <div
-                  key={f.key}
-                  className={f.full ? "col-span-2" : ""}
-                >
+                <div key={f.key} className={f.full ? "col-span-2" : ""}>
                   <Input
                     label={`${f.label} *`}
                     name={f.key}
@@ -796,9 +844,7 @@ export default function ProjectsPage({
               </div>
             </div>
 
-            {formError && (
-              <Alert variant="error">{formError}</Alert>
-            )}
+            {formError && <Alert variant="error">{formError}</Alert>}
 
             <div className="flex gap-3 justify-end">
               <Button
@@ -809,11 +855,7 @@ export default function ProjectsPage({
               >
                 取消
               </Button>
-              <Button
-                type="submit"
-                variant="primary"
-                isLoading={saving}
-              >
+              <Button type="submit" variant="primary" isLoading={saving}>
                 创建项目
               </Button>
             </div>

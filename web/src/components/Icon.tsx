@@ -96,6 +96,25 @@ const paths: Record<string, React.ReactNode> = {
     </>
   ),
   building: <path d="m3 9 9-6 9 6M4 10h16M6 10v9m6-9v9m6-9v9M3 21h18" />,
+  compass: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m15.8 8.2-2.1 5.5-5.5 2.1 2.1-5.5Z" />
+    </>
+  ),
+  alert: (
+    <>
+      <path d="M12 3 2 21h20L12 3Z" />
+      <path d="M12 9v5m0 3h.01" />
+    </>
+  ),
+  more: (
+    <>
+      <circle cx="5" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none" />
+      <circle cx="19" cy="12" r="1" fill="currentColor" stroke="none" />
+    </>
+  ),
 };
 
 export default function Icon({ name, ...props }: IconProps) {

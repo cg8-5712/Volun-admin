@@ -59,7 +59,7 @@ export default function VolunteerPage(
         .toLowerCase()
         .includes(search.trim().toLowerCase()),
   );
-  const title = mine ? "我的服务" : "招募活动";
+  const title = mine ? "我的服务" : "活动招募";
   const open = (item: VolunteerProject) => {
     const target = `/signup?project=${encodeURIComponent(item.project.id)}${item.registered ? "" : `&form=${encodeURIComponent(item.form_id)}`}`;
     if (!item.registered && !profileComplete(session.user)) {
@@ -76,34 +76,45 @@ export default function VolunteerPage(
       <div className="page-heading">
         <div>
           <h1>{title}</h1>
-          <p>
-            {mine
-              ? "每一次报名与付出，都在这里留下记录。"
-              : "找到适合你的服务，从一次报名开始。"}
-          </p>
         </div>
+        {!mine && (
+          <div className="volunteer-summary" aria-label="活动概览">
+            <span>
+              <strong>{loading || error ? "—" : recruiting.length}</strong>
+              可报名活动
+            </span>
+            <span>
+              <strong>{loading || error ? "—" : own.length}</strong>
+              我的报名
+            </span>
+          </div>
+        )}
+        {mine && (
+          <div className="volunteer-summary" aria-label="我的志愿服务概况">
+            <span>
+              <strong>{loading || error ? "—" : own.length}</strong>
+              已报名服务
+            </span>
+            <span>
+              <strong>
+                {loading || error
+                  ? "—"
+                  : own.filter((i) => i.participated).length}
+              </strong>
+              已参加服务
+            </span>
+            <span>
+              <strong>
+                {loading || error
+                  ? "—"
+                  : own.reduce((sum, i) => sum + (i.recognized_hours ?? 0), 0)}
+                <small> 小时</small>
+              </strong>
+              已公布认定时长
+            </span>
+          </div>
+        )}
       </div>
-      <section className="volunteer-overview" aria-label="我的志愿服务概况">
-        <div>
-          <span>已报名服务</span>
-          <strong>{loading || error ? "—" : own.length}</strong>
-        </div>
-        <div>
-          <span>已参加服务</span>
-          <strong>
-            {loading || error ? "—" : own.filter((i) => i.participated).length}
-          </strong>
-        </div>
-        <div>
-          <span>已公布认定时长</span>
-          <strong>
-            {loading || error
-              ? "—"
-              : own.reduce((sum, i) => sum + (i.recognized_hours ?? 0), 0)}
-            <small> 小时</small>
-          </strong>
-        </div>
-      </section>
       {!profileComplete(session.user) && (
         <div className="workspace-info">
           <p>报名前请先完善姓名、学号 / 人员编号和绑定手机号。</p>
@@ -116,13 +127,13 @@ export default function VolunteerPage(
         </div>
       )}
       <div className="volunteer-toolbar">
-        <label>
-          搜索活动
+        <label className="volunteer-search">
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="活动名称、学院或地点"
+            placeholder="搜索活动名称、学院或地点"
+            aria-label="搜索活动"
           />
         </label>
         {mine && (
@@ -137,9 +148,12 @@ export default function VolunteerPage(
         )}
       </div>
       {loading ? (
-        <p role="status">正在加载活动…</p>
+        <p role="status" className="volunteer-loading">
+          正在加载活动…
+        </p>
       ) : error ? (
-        <div role="alert">
+        <section className="panel volunteer-empty" role="alert">
+          <h2>活动暂时无法读取</h2>
           <p className="error">{error}</p>
           <button
             className="button secondary"
@@ -147,7 +161,7 @@ export default function VolunteerPage(
           >
             重新加载
           </button>
-        </div>
+        </section>
       ) : visible.length ? (
         <div className="volunteer-list">
           {visible.map((item) => (
@@ -220,14 +234,11 @@ export default function VolunteerPage(
               className="button primary"
               onClick={() => onNavigate("/recruitment")}
             >
-              浏览招募活动
+              浏览活动招募
             </button>
           )}
         </section>
       )}
-      <p className="panel-note">
-        已参加依据本人出勤或已登记的服务时长；报名不会自动产生时长，认定结果以审核公布为准。
-      </p>
     </WorkspaceShell>
   );
 }

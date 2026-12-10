@@ -56,7 +56,7 @@ export default function Sidebar({
       ]
     : [];
   const personal = [
-    { path: "/recruitment", label: "招募活动", icon: "heart" },
+    { path: "/recruitment", label: "活动招募", icon: "compass" },
     { path: "/my-services", label: "我的服务", icon: "clock" },
     { path: "/profile", label: "个人信息", icon: "user" },
   ];
@@ -88,10 +88,6 @@ export default function Sidebar({
         aria-label="主导航"
       >
         <Brand onNavigate={() => go(homePath(session))} />
-        <div className="organization">
-          <Icon name="building" />
-          北京航空航天大学
-        </div>
         <nav aria-label="页面导航">
           {work.length > 0 && (
             <>
@@ -110,15 +106,6 @@ export default function Sidebar({
           <p className="nav-caption activity-personal-caption">个人空间</p>
           {links(personal)}
         </nav>
-        <div className="sidebar-note">
-          <Icon name="heart" />
-          <strong>让每一份服务都有记录</strong>
-          <p>
-            从项目立项到时长归档，
-            <br />
-            让每一步协作更有条理。
-          </p>
-        </div>
         <div className="sidebar-user">
           <span className="avatar">{name.slice(0, 1)}</span>
           <div>
