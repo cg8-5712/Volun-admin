@@ -7,7 +7,6 @@ import "./style.css";
 import "./activity.css";
 import "./workspace.css";
 import "./theme.css";
-import "./redesign.css";
 import ActivityHome from "./ActivityHome.tsx";
 import ProjectsPage from "./pages/ProjectsPage.tsx";
 import ApprovalsPage from "./pages/ApprovalsPage.tsx";
