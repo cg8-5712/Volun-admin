@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"strconv"
@@ -213,7 +214,7 @@ func (s *Service) ListProjects(c *gin.Context) {
 			return
 		}
 	}
-	if view != "" && view != "all" && view != "pending" {
+	if view != "" && view != "all" && view != "pending" && view != "workflow" && view != "workflow_pending" {
 		errhandler.Fail(c, errhandler.InvalidArgument)
 		return
 	}
@@ -227,16 +228,22 @@ func (s *Service) ListProjects(c *gin.Context) {
 	}
 	err := s.DB.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
 		service := &Service{DB: tx}
-		// Filter choices and summary describe the entire authorized scope.
-		if err := service.scope(c).Distinct("department").Order("department ASC").Pluck("department", &data.Departments).Error; err != nil {
+		ledger := service.projectLedger(c, hasGroup(u, "super_admin") && !strings.HasPrefix(view, "workflow"))
+		if err := ledger.Session(&gorm.Session{}).Where("department <> ''").Distinct("department").Order("department ASC").Pluck("department", &data.Departments).Error; err != nil {
 			return err
 		}
-		var counts []dto.ActivityStage
-		if err := service.scope(c).Select("status, COUNT(*) AS count").Group("status").Scan(&counts).Error; err != nil {
+		var counts []struct {
+			dto.ActivityStage
+			Historical bool
+		}
+		if err := ledger.Session(&gorm.Session{}).Select("status, historical, COUNT(*) AS count").Group("status, historical").Scan(&counts).Error; err != nil {
 			return err
 		}
 		for _, stage := range counts {
 			data.Summary.ProjectCount += stage.Count
+			if stage.Historical {
+				continue
+			}
 			if stage.Status == "招募" {
 				data.Summary.RecruitingCount = stage.Count
 			}
@@ -248,7 +255,7 @@ func (s *Service) ListProjects(c *gin.Context) {
 			}
 		}
 
-		filtered := service.scope(c)
+		filtered := ledger.Session(&gorm.Session{})
 		if qText != "" {
 			// Search literal text: wildcard characters cannot expand a user's query.
 			text := strings.NewReplacer("!", "!!", "%", "!%", "_", "!_").Replace(qText)
@@ -261,18 +268,35 @@ func (s *Service) ListProjects(c *gin.Context) {
 		if department != "" {
 			filtered = filtered.Where("department = ?", department)
 		}
-		if view == "pending" {
-			filtered = filtered.Where("status IN ?", pendingStatuses)
+		if view == "pending" || view == "workflow_pending" {
+			filtered = filtered.Where("NOT historical AND status IN ?", pendingStatuses)
 		}
 		if err := filtered.Session(&gorm.Session{}).Count(&data.Total).Error; err != nil {
 			return err
 		}
-		var rows []model.Project
-		if err := filtered.Session(&gorm.Session{}).Order("updated_at DESC, id DESC").Offset((page - 1) * pageSize).Limit(pageSize).Find(&rows).Error; err != nil {
+		if err := filtered.Session(&gorm.Session{}).
+			Select("id, code, name, department, starts_on, ends_on, location, description, status, approval, owner_name, historical, hours_approved_on").
+			Order("historical ASC, updated_at DESC, source_order ASC, id DESC").
+			Offset((page - 1) * pageSize).Limit(pageSize).Scan(&data.Items).Error; err != nil {
 			return err
 		}
-		for _, p := range rows {
-			data.Items = append(data.Items, projectJSON(p))
+		liveItems := make(map[string]int, len(data.Items))
+		liveIDs := make([]string, 0, len(data.Items))
+		for index, item := range data.Items {
+			if !item.Historical {
+				liveIDs = append(liveIDs, item.ID)
+				liveItems[item.ID] = index
+			}
+		}
+		if len(liveIDs) > 0 {
+			var dates []model.Project
+			if err := service.scope(c).Select("id, created_at, updated_at").Where("id IN ?", liveIDs).Find(&dates).Error; err != nil {
+				return err
+			}
+			for _, project := range dates {
+				item := &data.Items[liveItems[project.ID]]
+				item.CreatedAt, item.UpdatedAt = project.CreatedAt, project.UpdatedAt
+			}
 		}
 		return nil
 	})
@@ -281,4 +305,29 @@ func (s *Service) ListProjects(c *gin.Context) {
 		return
 	}
 	errhandler.OK(c, data)
+}
+
+func (s *Service) projectLedger(c *gin.Context, includeHistory bool) *gorm.DB {
+	db := s.DB.WithContext(c.Request.Context())
+	projects := s.scope(c).Select(`id, code, name, department, starts_on, ends_on, location, description,
+		status, approval, owner_name, created_at, updated_at, FALSE AS historical, '' AS hours_approved_on,
+		CAST(0 AS BIGINT) AS source_order`)
+	if !includeHistory {
+		return db.Table("(?) AS ledger", projects)
+	}
+	cell := func(index int) string {
+		if db.Dialector.Name() == "postgres" {
+			return fmt.Sprintf("CAST(cells AS jsonb) ->> %d", index)
+		}
+		return fmt.Sprintf("json_extract(cells, '$[%d]')", index)
+	}
+	archiveColumns := fmt.Sprintf(`
+	'history-' || CAST(id AS TEXT) AS id, '' AS code,
+	%s AS name, %s AS department, %s AS starts_on, %s AS ends_on,
+	%s AS location, %s AS description, %s AS status, '' AS approval, %s AS owner_name,
+	NULL AS created_at, NULL AS updated_at, TRUE AS historical,
+	%s AS hours_approved_on, id AS source_order`,
+		cell(0), cell(2), cell(3), cell(4), cell(5), cell(8), cell(7), cell(1), cell(6))
+	archive := db.Model(&model.HistoricalActivity{}).Select(archiveColumns)
+	return db.Table("(? UNION ALL ?) AS ledger", projects, archive)
 }

@@ -350,3 +350,32 @@ func TestListProjectsInvalidArguments(t *testing.T) {
 		})
 	}
 }
+
+func TestHistoricalActivitiesAppearInAllProjectsWithoutWorkflowAccess(t *testing.T) {
+	f := setup(t)
+	if err := f.db.Create(&model.HistoricalActivity{
+		Batch: "fixture-batch", Position: 1,
+		Cells: [9]string{"历史项目", "负责人甲", "活动部,辅导员", "2026-03-22 00:00:00", "2026-03-24 00:00:00", "J3-210", "2026-05-14 00:00:00", "通过", "历史活动描述"},
+	}).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, group := range []string{"activity_admin", "data_admin", "super_admin"} {
+		t.Run(group, func(t *testing.T) {
+			token := f.identity(t, group, false)
+			result := decode[dto.ProjectListResponse](t, f.request("GET", "/api/v1/activity/projects?q=历史项目", "", token, false))
+			if group != "super_admin" {
+				if result.Total != 0 || result.Summary.ProjectCount != 0 || len(result.Departments) != 0 {
+					t.Fatalf("historical project visible outside its existing permission scope: %+v", result)
+				}
+				return
+			}
+			if result.Total != 1 || len(result.Items) != 1 || !result.Items[0].Historical || result.Items[0].StartsOn != "2026-03-22 00:00:00" || result.Items[0].HoursApprovedOn != "2026-05-14 00:00:00" || len(result.Departments) != 1 {
+				t.Fatalf("historical project missing from all projects: %+v", result)
+			}
+			workflow := decode[dto.ProjectListResponse](t, f.request("GET", "/api/v1/activity/projects?view=workflow", "", token, false))
+			if workflow.Total != 0 {
+				t.Fatalf("workflow selector included historical project: %+v", workflow)
+			}
+		})
+	}
+}

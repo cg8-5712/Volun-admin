@@ -12,19 +12,21 @@ type CreateProjectRequest struct {
 }
 
 type ProjectResponse struct {
-	ID          string    `json:"id"`
-	Code        string    `json:"code"`
-	Name        string    `json:"name"`
-	Department  string    `json:"department"`
-	StartsOn    string    `json:"starts_on"`
-	EndsOn      string    `json:"ends_on"`
-	Location    string    `json:"location"`
-	Description string    `json:"description"`
-	Status      string    `json:"status"`
-	Approval    string    `json:"approval"`
-	OwnerName   string    `json:"owner_name"`
-	CreatedAt   time.Time `json:"created_at"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	ID              string    `json:"id"`
+	Code            string    `json:"code"`
+	Name            string    `json:"name"`
+	Department      string    `json:"department"`
+	StartsOn        string    `json:"starts_on"`
+	EndsOn          string    `json:"ends_on"`
+	Location        string    `json:"location"`
+	Description     string    `json:"description"`
+	Status          string    `json:"status"`
+	Approval        string    `json:"approval"`
+	OwnerName       string    `json:"owner_name"`
+	Historical      bool      `json:"historical,omitempty"`
+	HoursApprovedOn string    `json:"hours_approved_on,omitempty"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 }
 
 type ActivitySummary struct {

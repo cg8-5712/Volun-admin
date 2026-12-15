@@ -1,8 +1,14 @@
 import { asApiError } from "../lib/api.ts";
-import type { WorkspaceProps, ProjectList, CreateProject } from "../types.ts";
+import type {
+  WorkspaceProps,
+  ProjectList,
+  CreateProject,
+  Project,
+} from "../types.ts";
 import React, { useEffect, useRef, useState } from "react";
 import WorkspaceShell from "../components/WorkspaceShell.tsx";
 import HistoricalActivities from "../components/HistoricalActivities.tsx";
+import Modal from "../components/Modal.tsx";
 import Icon from "../components/Icon.tsx";
 import { projectStatuses } from "../lib/constants.ts";
 import { exportCSV } from "../lib/drafts.tsx";
@@ -52,12 +58,21 @@ export default function ProjectsPage({
       : section === "materials"
         ? "项目材料"
         : "项目台账";
-  const openProject = (id: string) =>
+  const [historicalDetail, setHistoricalDetail] = useState<Project | null>(
+    null,
+  );
+  const openProject = (project: Project) => {
+    if (project.historical) {
+      setHistoricalDetail(project);
+      return;
+    }
+    const id = project.id;
     onNavigate(
       section
         ? `/${section}?project=${encodeURIComponent(id)}`
         : `/projects/${id}`,
     );
+  };
   const [data, setData] = useState<ProjectList | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -96,7 +111,11 @@ export default function ProjectsPage({
       if (appliedQuery) params.set("q", appliedQuery);
       if (status) params.set("status", status);
       if (department) params.set("department", department);
-      if (view === "pending") params.set("view", "pending");
+      if (section) params.set("view", "workflow");
+      if (view === "pending") {
+        if (section) params.set("view", "workflow_pending");
+        else params.set("view", "pending");
+      }
       const result = await api(`/activity/projects?${params}`);
       if (mounted.current && id === requestID.current) {
         setData(result);
@@ -123,7 +142,16 @@ export default function ProjectsPage({
 
   useEffect(() => {
     load();
-  }, [page, status, department, view, appliedQuery, revision]);
+  }, [
+    page,
+    status,
+    department,
+    view,
+    appliedQuery,
+    revision,
+    section,
+    isSuper,
+  ]);
 
   const search = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -290,7 +318,7 @@ export default function ProjectsPage({
           <div className="flex flex-wrap gap-3">
             {!section && isSuper && (
               <Button variant="secondary" onClick={() => setShowHistory(true)}>
-                历史活动
+                导入历史项目
               </Button>
             )}
             <Button variant="secondary" onClick={exportSelected}>
@@ -332,7 +360,38 @@ export default function ProjectsPage({
             api={api}
             onClose={() => setShowHistory(false)}
             onSessionIssue={onSessionIssue}
+            onImported={(count) => {
+              setShowHistory(false);
+              resetFilters();
+              setNotice(
+                count
+                  ? `已导入 ${count} 条历史项目。`
+                  : "这批历史项目已导入过。",
+              );
+            }}
           />
+        )}
+        {historicalDetail && (
+          <Modal title="历史项目详情" onClose={() => setHistoricalDetail(null)}>
+            <dl className="projects-history-detail">
+              {[
+                ["项目名称", historicalDetail.name],
+                ["数据组负责人", historicalDetail.owner_name],
+                ["涉及部门", historicalDetail.department],
+                ["活动开始时间", historicalDetail.starts_on],
+                ["活动结束时间", historicalDetail.ends_on],
+                ["活动地点", historicalDetail.location],
+                ["时长通过时间", historicalDetail.hours_approved_on],
+                ["状态", historicalDetail.status],
+                ["项目描述", historicalDetail.description],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </Modal>
         )}
 
         {/* Notifications */}
@@ -380,7 +439,7 @@ export default function ProjectsPage({
 
         {/* Main Content Card */}
         <Card>
-          <CardHeader className="border-b border-border">
+          <CardHeader className="projects-list-header border-b border-border">
             <div className="flex items-center gap-4">
               <button
                 onClick={() => {
@@ -569,14 +628,16 @@ export default function ProjectsPage({
                             </td>
                             <td className="px-4 py-3">
                               <button
-                                onClick={() => openProject(p.id)}
+                                onClick={() => openProject(p)}
                                 className="font-medium text-primary hover:underline text-left"
                               >
-                                {p.name}
+                                {p.name || "（未填写项目名称）"}
                               </button>
                               <div className="text-xs text-muted-foreground mt-1">
-                                {p.code}
-                                {p.description ? ` · ${p.description}` : ""}
+                                {p.historical ? "历史项目" : p.code}
+                                {!p.historical && p.description
+                                  ? ` · ${p.description}`
+                                  : ""}
                               </div>
                             </td>
                             <td className="px-4 py-3">
@@ -590,7 +651,9 @@ export default function ProjectsPage({
                             <td className="px-4 py-3">{p.department}</td>
                             <td className="px-4 py-3">
                               <div className="text-foreground">
-                                {p.starts_on} 至 {p.ends_on}
+                                {[p.starts_on, p.ends_on]
+                                  .filter(Boolean)
+                                  .join(" 至 ") || "—"}
                               </div>
                               <div className="text-xs text-muted-foreground mt-1">
                                 {p.location}
@@ -620,37 +683,43 @@ export default function ProjectsPage({
                                 <Button
                                   variant="link"
                                   size="sm"
-                                  onClick={() => openProject(p.id)}
+                                  onClick={() => openProject(p)}
                                 >
                                   详情
                                 </Button>
-                                <Button
-                                  variant="link"
-                                  size="sm"
-                                  onClick={() =>
-                                    onNavigate(`/projects/${p.id}?tab=recruit`)
-                                  }
-                                >
-                                  成员
-                                </Button>
-                                <Button
-                                  variant="link"
-                                  size="sm"
-                                  onClick={() =>
-                                    onNavigate(`/hours?project=${p.id}`)
-                                  }
-                                >
-                                  时长
-                                </Button>
-                                <Button
-                                  variant="link"
-                                  size="sm"
-                                  onClick={() =>
-                                    onNavigate(`/materials?project=${p.id}`)
-                                  }
-                                >
-                                  材料
-                                </Button>
+                                {!p.historical && (
+                                  <>
+                                    <Button
+                                      variant="link"
+                                      size="sm"
+                                      onClick={() =>
+                                        onNavigate(
+                                          `/projects/${p.id}?tab=recruit`,
+                                        )
+                                      }
+                                    >
+                                      成员
+                                    </Button>
+                                    <Button
+                                      variant="link"
+                                      size="sm"
+                                      onClick={() =>
+                                        onNavigate(`/hours?project=${p.id}`)
+                                      }
+                                    >
+                                      时长
+                                    </Button>
+                                    <Button
+                                      variant="link"
+                                      size="sm"
+                                      onClick={() =>
+                                        onNavigate(`/materials?project=${p.id}`)
+                                      }
+                                    >
+                                      材料
+                                    </Button>
+                                  </>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -670,12 +739,13 @@ export default function ProjectsPage({
                         <div>
                           <button
                             className="projects-card-title"
-                            onClick={() => openProject(p.id)}
+                            onClick={() => openProject(p)}
                           >
-                            {p.name}
+                            {p.name || "（未填写项目名称）"}
                           </button>
                           <p className="projects-card-meta">
-                            {p.code} · {p.department}
+                            {p.historical ? "历史项目" : p.code} ·{" "}
+                            {p.department}
                           </p>
                         </div>
                         <Badge variant={statusVariants[p.status] ?? "draft"}>
@@ -690,7 +760,9 @@ export default function ProjectsPage({
                         <div>
                           <dt>活动时间</dt>
                           <dd>
-                            {p.starts_on} 至 {p.ends_on}
+                            {[p.starts_on, p.ends_on]
+                              .filter(Boolean)
+                              .join(" 至 ") || "—"}
                           </dd>
                         </div>
                         <div>
@@ -699,31 +771,37 @@ export default function ProjectsPage({
                         </div>
                       </dl>
                       <div className="projects-card-actions">
-                        <button type="button" onClick={() => openProject(p.id)}>
+                        <button type="button" onClick={() => openProject(p)}>
                           详情
                         </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate(`/projects/${p.id}?tab=recruit`)
-                          }
-                        >
-                          成员
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => onNavigate(`/hours?project=${p.id}`)}
-                        >
-                          时长
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            onNavigate(`/materials?project=${p.id}`)
-                          }
-                        >
-                          材料
-                        </button>
+                        {!p.historical && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onNavigate(`/projects/${p.id}?tab=recruit`)
+                              }
+                            >
+                              成员
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onNavigate(`/hours?project=${p.id}`)
+                              }
+                            >
+                              时长
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                onNavigate(`/materials?project=${p.id}`)
+                              }
+                            >
+                              材料
+                            </button>
+                          </>
+                        )}
                       </div>
                     </article>
                   ))}

@@ -1180,8 +1180,8 @@ body {
 .profile-shell .profile-content > .button.primary {
   margin-bottom: 18px;
 }
-.projects-metric {
-  padding: 16px 18px;
+.card.projects-metric {
+  padding: 18px 20px;
 }
 .projects-metric-icon {
   display: grid;
@@ -1220,6 +1220,25 @@ body {
 .card > [class*="border-b"] {
   margin: 0;
   padding: 0 16px;
+}
+.card > .projects-list-header {
+  padding: 10px 16px;
+}
+.projects-history-detail {
+  display: grid;
+  gap: 14px;
+  padding: 20px 24px;
+  font-size: 14px;
+}
+.projects-history-detail dt {
+  color: var(--text-subtle);
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+.projects-history-detail dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 .activity-dialog[open] {
   animation: redesign-enter 0.16s ease-out;

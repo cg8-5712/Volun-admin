@@ -25,6 +25,8 @@ export interface Project {
   status: string;
   owner_name: string;
   approval?: string;
+  historical?: boolean;
+  hours_approved_on?: string;
   created_at?: string;
   updated_at?: string;
 }
