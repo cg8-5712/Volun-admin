@@ -1,4 +1,5 @@
 .env
+compose.yaml
 /data/
 /bin/
 /coverage.out
